@@ -1,7 +1,7 @@
 import {test,before,after} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {initializeTestEnvironment as init,assertSucceeds as si,assertFails as no} from '@firebase/rules-unit-testing';
-import {doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,writeBatch} from 'firebase/firestore';
+import {doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,writeBatch,arrayUnion} from 'firebase/firestore';
 const T='tornei/abcd2345',t={nome:'Prova',q:500,min:1,org:'org',pl:[],acc:{org:0,ugo:0,pia:1}},M=Array(10).fill('A-B'),P=Array(10).fill('1-0');
 let env;
 const da=(p,v=0,tid='abcd2345')=>env.authenticatedContext(p+v,{email:`${p}.${v}@${tid}.jackgoal.example.com`}).firestore();
@@ -21,7 +21,7 @@ test('schedina aperta: ognuno legge solo la sua',async()=>{
   await no(gioca(p,18,'ugo','pia'));await si(gioca(da('org'),18,'pia','org'));
 });
 test('schedina chiusa: tutti leggono, nessuno scrive',async()=>{await si(getDocs(collection(da('pia',1),T+'/giornate/17/schedine')));await no(gioca(da('ugo'),17,'ugo','ugo'));await no(gioca(da('org'),17,'ugo','org'))});
-test('PIN azzerato, estranei e altri tornei restano fuori',async()=>{for(const d of [da('pia',0),da('ugo',0,'zzzz2345'),env.unauthenticatedContext().firestore()])await no(getDocs(collection(d,T+'/giornate')))});
+test('password azzerata, estranei e altri tornei restano fuori',async()=>{for(const d of [da('pia',0),da('ugo',0,'zzzz2345'),env.unauthenticatedContext().firestore()])await no(getDocs(collection(d,T+'/giornate')))});
 test('solo l’organizzatore gestisce',async()=>{
   await no(updateDoc(doc(da('ugo'),T),{q:1}));await si(updateDoc(doc(da('org'),T+'/giornate/17'),{r:P}));
   await no(updateDoc(doc(da('org'),T+'/giornate/17'),{lock:Date.now()+1e6}));await no(updateDoc(doc(da('org'),T+'/giornate/18'),{r:P}));
@@ -30,4 +30,14 @@ test('solo l’organizzatore gestisce',async()=>{
 test('pagato: solo chi riceve',async()=>{
   const d={n:17,da:'ugo',a:'pia',c:500,il:1},id=T+'/pagati/17_ugo_pia';
   await no(setDoc(doc(da('ugo'),id),d));await si(setDoc(doc(da('pia',1),id),d));await no(deleteDoc(doc(da('ugo'),id)));await si(deleteDoc(doc(da('pia',1),id)));
+});
+test('un cugino si iscrive da solo, ma non tocca gli altri',async()=>{
+  const l=da('leo'),r=doc(l,T),io={id:'leo',nome:'Leo'};
+  await no(updateDoc(r,{pl:arrayUnion({id:'ugo2',nome:'Finto'}),'acc.leo':0}));
+  await no(updateDoc(r,{pl:arrayUnion(io),'acc.leo':0,'acc.ugo':5}));
+  await no(updateDoc(r,{pl:arrayUnion(io),'acc.leo':0,q:1}));
+  await no(updateDoc(r,{pl:[io],'acc.leo':0,org:'leo'}));
+  await si(updateDoc(r,{pl:arrayUnion(io),'acc.leo':0}));
+  await si(getDocs(collection(l,T+'/giornate')));
+  await no(updateDoc(r,{q:1}));
 });

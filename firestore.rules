@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ogni giocatore ha l'accesso "<giocatore>.<versione PIN>@<torneo>.jackgoal.example.com"
+    // Ogni giocatore ha l'accesso "<giocatore>.<versione password>@<torneo>.jackgoal.example.com"
     function io() { return request.auth.token.email.split('[.@]')[0]; }
     function torneo(t) { return get(/databases/$(database)/documents/tornei/$(t)).data; }
     function dentro(t) {
@@ -18,12 +18,30 @@ service cloud.firestore {
         && aperta(t, n) && request.resource.data.da == io();
     }
 
+    // Chi ha il link si iscrive da solo: aggiunge in fondo se stesso e non tocca nient'altro.
+    function siIscrive(t) {
+      let prima = resource.data;
+      let dopo = request.resource.data;
+      let n = prima.pl.size();
+      return request.auth != null
+        && request.auth.token.email == io() + '.0@' + t + '.jackgoal.example.com'
+        && !(io() in prima.acc)
+        && dopo.diff(prima).affectedKeys().hasOnly(['pl', 'acc'])
+        && dopo.acc.diff(prima.acc).affectedKeys().hasOnly([io()])
+        && dopo.acc[io()] == 0
+        && n < 60 && dopo.pl.size() == n + 1
+        && dopo.pl[0:n] == prima.pl
+        && dopo.pl[n].keys().hasOnly(['id', 'nome'])
+        && dopo.pl[n].id == io()
+        && dopo.pl[n].nome is string && dopo.pl[n].nome.size() >= 2 && dopo.pl[n].nome.size() <= 20;
+    }
+
     match /tornei/{t} {
       allow get: if true; // serve per scegliere il proprio nome dal link di invito
       allow create: if request.auth != null
         && request.resource.data.acc[request.resource.data.org] == 0
         && request.auth.token.email == request.resource.data.org + '.0@' + t + '.jackgoal.example.com';
-      allow update: if organizza(t)
+      allow update: if siIscrive(t) || organizza(t)
         && request.resource.data.org == resource.data.org
         && request.resource.data.acc[resource.data.org] == resource.data.acc[resource.data.org];
 

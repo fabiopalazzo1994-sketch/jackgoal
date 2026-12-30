@@ -74,7 +74,7 @@ const isScore=s=>/^\d+-\d+$/.test(s||'');
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 
 // S = dove sono nell'app, F = quello che è scritto nei campi, X = i dati del torneo
-let S={tab:'g',tid:null,n:null,view:'m',me:null,who:null,demo:false,nuovo:false,primo:false},F={},X={t:[],g:[],s:[],p:[]};
+let S={tab:'g',tid:null,n:null,view:'m',me:null,who:null,demo:false,nuovo:false,primo:!mem('gia')},F={},X={t:[],g:[],s:[],p:[]};
 let fb=null,ready=false,late=false,sure='',stale=false,creando=false,installa=null;
 
 // ---------- Regole del gioco ----------
@@ -201,22 +201,24 @@ function disegna(){
 function crea(){return `<div class="stack"><div><h2>Crea il tuo torneo</h2><p class="mut">Dieci partite, dieci risultati esatti. Chi ne azzecca di più prende il montepremi.</p></div>
 <div class="card stack"><label>Nome del torneo<input id="c-nome" maxlength="40" value="${val('c-nome')}"></label>
 <label>Quota a giornata, in euro<input id="c-q" inputmode="decimal" value="${val('c-q','5')}"></label>
-<label>Il tuo nome (sarai l’organizzatore)<input id="c-io" maxlength="24" value="${val('c-io')}"></label>
-<label>Gli altri giocatori, uno per riga<textarea id="c-pl">${val('c-pl')}</textarea></label>${pin("Scegli il tuo PIN di 6 cifre","pin1")}${pin("Riscrivi il PIN","pin2")}
+${nick('c-io','Il tuo nickname (sarai l’organizzatore)')}${pin('Inventa una password','pin1',1)}<small class="mut">Gli altri si iscrivono da soli con il link che gli mandi.</small>
 <div class="row"><button class="go" data-a="crea">Crea torneo</button><button data-a="annulla">Annulla</button></div></div></div>`}
-const pin=(l,id)=>`<label>${l}<input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off" data-pin></label>`;
+let PW='',vedi=false;
+const nick=(id,l)=>`<label>${l}<input id="${id}" maxlength="20" autocomplete="username" autocapitalize="words" value="${val(id)}"></label>`;
+const pin=(l,id,nuova)=>`<label>${l}<span class="row" style="flex-wrap:nowrap"><input id="${id}" style="flex:1" type="${vedi?'text':'password'}" maxlength="40" autocapitalize="none" autocomplete="${nuova?'new':'current'}-password" value="${E(PW)}" data-pin><button type="button" data-a="vedi">${vedi?'Nascondi':'Mostra'}</button></span></label>${nuova?'<small class="mut">Almeno 6 caratteri. Ricordala: ti serve se cambi telefono.</small>':''}`;
+// Dal nickname nasce il codice del giocatore: "Zio Pè 10" diventa "uziope10". Maiuscole e spazi non contano.
+const codice=n=>{const x=n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');return x?'u'+x:''};
 function casa(){return `<div class="stack"><div><h2>Il torneo dei risultati esatti</h2><p class="mut">Dieci partite a giornata. Chi ne azzecca di più prende il montepremi.</p></div>
 <div class="card stack"><h3>Hai un invito?</h3><label>Codice del torneo<input id="e-cod" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></label><button class="go" data-a="codice">Entra</button><small class="mut">Se hai ricevuto il link, basta aprirlo: il codice è già dentro.</small></div>
 <div class="card stack"><h3>Organizzi tu?</h3><div class="row"><button data-a="nuovo">Crea un torneo</button><button data-a="prova">Guarda un torneo di prova</button></div></div></div>`}
 function perso(){return '<div class="stack"><h2>Torneo non trovato</h2><p>Controlla il link o il codice con chi ti ha invitato.</p><button data-a="uscita">Torna all’inizio</button></div>'}
-function accesso(){const t=T();return `<div class="stack"><div><h2>${E(t.nome)}</h2><p class="mut">Scegli il tuo nome ed entra con il PIN. Non serve la mail.</p></div>
-<div class="seg">${[['','Ho già il PIN'],['1','È la prima volta']].map(([k,l])=>`<button data-a="primo" data-v="${k}" aria-pressed="${!!S.primo===!!k}">${l}</button>`).join('')}</div>
-<div class="card stack"><label>Chi sei<select id="a-chi">${opt('','Scegli il tuo nome',F['a-chi']??'')}${attivi().map(p=>opt(p.id,p.nome,F['a-chi'])).join('')}</select></label>
-${pin(S.primo?'Scegli un PIN di 6 cifre':'PIN di 6 cifre','pin1')}${S.primo?pin('Riscrivi il PIN','pin2'):''}<button class="go" data-a="entra">Entra</button><small class="mut">${S.primo?'Ricordalo: ti serve se cambi telefono.':'PIN dimenticato? L’organizzatore può azzerarlo dalla pagina Gruppo.'}</small></div><button data-a="uscita">Non è il mio torneo</button></div>`}
+function accesso(){const t=T(),nuovo=S.primo;return `<div class="stack"><div><h2>${E(t.nome)}</h2><p class="mut">Bastano un nickname e una password. Niente mail.</p></div>
+<div class="seg">${[['1','Sono nuovo'],['','Ho già un nickname']].map(([k,l])=>`<button data-a="primo" data-v="${k}" aria-pressed="${!!nuovo===!!k}">${l}</button>`).join('')}</div>
+<div class="card stack">${nick('a-nick',nuovo?'Inventa un nickname':'Il tuo nickname')}${pin(nuovo?'Inventa una password':'Password','pin1',nuovo)}<button class="go" data-a="entra">${nuovo?'Iscriviti e gioca':'Entra'}</button>${nuovo?'':'<small class="mut">Password dimenticata? L’organizzatore può azzerarla dalla pagina Gruppo.</small>'}</div><button data-a="uscita">Non è il mio torneo</button></div>`}
 const inApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 function telefono(){if(S.demo||inApp())return'';const ios=!document.querySelector('[rel=manifest]');
-  return `<div class="card stack"><h3>Metti l’app sul telefono</h3>${installa?'<button class="go" data-a="installa">Installa</button>':ios?'<ol style="margin:0;padding-left:20px"><li>Apri questa pagina con Safari.</li><li>Tocca Condividi, il quadrato con la freccia in su.</li><li>Tocca “Aggiungi alla schermata Home”, poi “Aggiungi”.</li></ol><small class="mut">Al primo avvio l’icona ti richiede nome e PIN.</small>':'<ol style="margin:0;padding-left:20px"><li>Apri questa pagina con Chrome.</li><li>Tocca i tre puntini in alto a destra.</li><li>Tocca “Aggiungi a schermata Home” o “Installa app”.</li></ol>'}${S.tab==='g'?'<button data-a="dopo">Non ora</button>':''}</div>`}
-const invito=()=>`Ti aspetto nel torneo "${T().nome}" sui risultati esatti di Serie A.\nApri il link, tocca il tuo nome e scegli un PIN:\n${location.origin}${location.pathname}?t=${S.tid}`;
+  return `<div class="card stack"><h3>Metti l’app sul telefono</h3>${installa?'<button class="go" data-a="installa">Installa</button>':ios?'<ol style="margin:0;padding-left:20px"><li>Apri questa pagina con Safari.</li><li>Tocca Condividi, il quadrato con la freccia in su.</li><li>Tocca “Aggiungi alla schermata Home”, poi “Aggiungi”.</li></ol><small class="mut">Al primo avvio l’icona ti richiede nickname e password.</small>':'<ol style="margin:0;padding-left:20px"><li>Apri questa pagina con Chrome.</li><li>Tocca i tre puntini in alto a destra.</li><li>Tocca “Aggiungi a schermata Home” o “Installa app”.</li></ol>'}${S.tab==='g'?'<button data-a="dopo">Non ora</button>':''}</div>`}
+const invito=()=>`Ti aspetto nel torneo "${T().nome}" sui risultati esatti di Serie A.\nApri il link, inventa un nickname e una password e giochi:\n${location.origin}${location.pathname}?t=${S.tid}`;
 
 function giornata(){
   const gs=GG().sort((a,b)=>a.n-b.n),R=calcola(gs,X.s);
@@ -274,8 +276,8 @@ ${ds.length?`<div class="card"><h3>Da saldare</h3>${ap.map(r).join('')||'<p clas
 }
 function gruppo(){
   const t=T(),o=org();
-  return `<div class="stack"><h2>${E(t.nome)}</h2>${S.demo?'':`<div class="card stack"><h3>Invita</h3><p>Manda il link nella chat: ognuno sceglie il suo nome e un PIN.</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Manda su WhatsApp</a><button data-a="link">Copia invito</button></div></div>`}<div class="card stack"><h3>Giocatori</h3><div>${t.pl.map(p=>`<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${E(p.nome)}${p.id===t.org?' (organizzatore)':''}${p.off?' (ritirato)':''}</span>${o&&p.id!==t.org?`<span class="row">${S.demo?'':`<button data-a="azzera" data-v="${E(p.id)}">${sure==='z'+p.id?'Tocca ancora':'Azzera PIN'}</button>`}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></span>`:''}</div>`).join('')}</div>
-${o?`<label>Nuovo giocatore<input id="g-pl" maxlength="24" value="${val('g-pl')}"></label><button data-a="agg">Aggiungi</button>`:''}</div>
+  return `<div class="stack"><h2>${E(t.nome)}</h2>${S.demo?'':`<div class="card stack"><h3>Invita</h3><p>Manda il link nella chat: ognuno si iscrive da solo con un nickname e una password.</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Manda su WhatsApp</a><button data-a="link">Copia invito</button></div></div>`}<div class="card stack"><h3>Giocatori</h3><div>${t.pl.map(p=>`<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${E(p.nome)}${p.id===t.org?' (organizzatore)':''}${p.off?' (ritirato)':''}</span>${o&&p.id!==t.org?`<span class="row">${S.demo?'':`<button data-a="azzera" data-v="${E(p.id)}">${sure==='z'+p.id?'Tocca ancora':'Azzera password'}</button>`}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></span>`:''}</div>`).join('')}</div>
+${o?`<label>Aggiungi chi non usa l’app<input id="g-pl" maxlength="24" value="${val('g-pl')}"></label><button data-a="agg">Aggiungi</button>`:''}</div>
 <div class="card stack"><h3>Regole</h3><ul style="margin:0;padding-left:20px"><li>Ogni schedina costa ${eu(t.q)}. Chi non gioca non paga e non vince.</li><li>Vince chi prende più risultati esatti, con almeno ${t.min}.</li><li>A pari merito il montepremi si divide.</li><li>Se nessuno vince, passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno vince con gli esatti, vince chi azzecca più segni 1X2.</li></ul>
 ${o?`<label>Quota a giornata, in euro<input id="g-q" inputmode="decimal" value="${val('g-q',String(t.q/100).replace('.',','))}"></label><label>Esatti minimi per vincere<select id="g-min">${[1,2,3,4,5].map(n=>opt(n,n,F['g-min']??t.min)).join('')}</select></label><small class="mut">Le modifiche valgono per le giornate che apri da ora in poi.</small><button data-a="regole">Salva regole</button>`:''}</div>
 ${S.demo?'':telefono()+`<div class="card stack"><h3>Questo telefono</h3><p>Codice del torneo: <strong>${E(S.tid)}</strong></p><div class="row"><button data-a="uscita">${sure==='esco'?'Tocca ancora per uscire':'Esci dal torneo'}</button><button data-a="prova">Guarda un torneo di prova</button></div></div>`}</div>`;
@@ -303,8 +305,8 @@ let salvati=null;
 
 // ---------- Comandi ----------
 const pulisci=p=>{for(const k in F)if(k.startsWith(p))delete F[k]};
-const nuovoPl=(t,n)=>{const id=cod(6);return{pl:[...t.pl,{id,nome:n}],...(t.acc&&{acc:{...t.acc,[id]:0}})}};
-const erroreAccesso=e=>({'auth/email-already-in-use':'Questo nome ha già un PIN: usa “Ho già il PIN”.','auth/invalid-credential':'PIN sbagliato, oppure è la tua prima volta.','auth/too-many-requests':'Troppi tentativi: aspetta qualche minuto.','auth/network-request-failed':'Sei senza connessione.','auth/operation-not-allowed':'Accesso non ancora attivo su Firebase: manca un passaggio della pubblicazione.'}[e.code]||'Accesso non riuscito. Riprova.');
+const nuovoPl=(t,n)=>{const id=codice(n);return{pl:[...t.pl,{id,nome:n}],...(t.acc&&{acc:{...t.acc,[id]:0}})}};
+const erroreAccesso=e=>({'auth/email-already-in-use':'Questo nickname è già preso. Se è il tuo, tocca “Ho già un nickname”.','auth/invalid-credential':'Nickname o password sbagliati.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/too-many-requests':'Troppi tentativi: aspetta qualche minuto.','auth/network-request-failed':'Sei senza connessione.','auth/operation-not-allowed':'Accesso non ancora attivo su Firebase: manca un passaggio della pubblicazione.'}[e.code]||'Accesso non riuscito. Riprova.');
 const euro=s=>{const v=Math.round(parseFloat(String(s).replace(',','.'))*100);return v>=0?v:null};
 const G=()=>X.g.find(g=>g.n===S.n),nudo=({id,...d})=>d;
 const v=i=>$(i)?.value.trim()||'';
@@ -315,23 +317,31 @@ const A={
   codice(){const c=v('e-cod').toLowerCase();if(!/^[a-z0-9]{8}$/.test(c))return dire('Il codice ha 8 lettere e numeri.');delete F['e-cod'];apriTorneo(c)},
   async uscita(){if(S.me&&sure!=='esco'){sure='esco';return}sure='';if(utente)await fb.signOut(fb.auth);try{localStorage.removeItem('torneo')}catch{}history.replaceState(null,'',location.pathname);S.tab='g';apriTorneo(null)},
   async entra(){
-    const p=v('a-chi'),n=v('pin1');if(!p)return dire('Scegli il tuo nome.');if(!/^\d{6}$/.test(n))return dire('Il PIN ha 6 cifre.');
-    if(S.primo&&n!==v('pin2'))return dire('I due PIN non coincidono.');
-    try{await (S.primo?fb.createUserWithEmailAndPassword:fb.signInWithEmailAndPassword)(fb.auth,mail(S.tid,p,T().acc[p]),n);delete F['a-chi'];S.primo=false;S.tab='g'}
-    catch(e){dire(erroreAccesso(e))}},
+    const n=v('a-nick'),p=codice(n),t=T();
+    if(p.length<3)return dire('Il nickname deve avere almeno 2 lettere o numeri.');
+    if(PW.length<6)return dire('La password deve avere almeno 6 caratteri.');
+    creando=true;
+    try{
+      await (S.primo?fb.createUserWithEmailAndPassword:fb.signInWithEmailAndPassword)(fb.auth,mail(S.tid,p,t.acc[p]??0),PW);
+      // Nuovo giocatore: si aggiunge da solo all'elenco del torneo.
+      if(!(p in T().acc))await fb.updateDoc(fb.doc(fb.db,base()),{pl:fb.arrayUnion({id:p,nome:n}),['acc.'+p]:0});
+      PW='';vedi=false;mem('gia','1');delete F['a-nick'];S.primo=false;S.tab='g';
+    }catch(e){dire(e.code==='permission-denied'?'Iscrizione non riuscita. Riprova toccando “Ho già un nickname”.':erroreAccesso(e))}
+    finally{creando=false;identifica()}},
+  vedi(){vedi=!vedi},
   async installa(){const i=installa;installa=null;i.prompt();await i.userChoice},
   async link(){try{await navigator.clipboard.writeText(invito());dire('Invito copiato')}catch{dire('Copia non riuscita: usa il pulsante WhatsApp.')}},
-  async azzera(p){if(sure!=='z'+p){sure='z'+p;return}sure='';const t=T();if(await put(base(),{...nudo(t),acc:{...t.acc,[p]:t.acc[p]+1}}))dire(`${nome(p)} ora può scegliere un nuovo PIN con “È la prima volta”.`)},
+  async azzera(p){if(sure!=='z'+p){sure='z'+p;return}sure='';const t=T();if(await put(base(),{...nudo(t),acc:{...t.acc,[p]:t.acc[p]+1}}))dire(`${nome(p)} ora può scegliere una nuova password: stesso nickname, da “Sono nuovo”.`)},
   async crea(){
-    const nome=v('c-nome'),q=euro(v('c-q')),io=v('c-io'),altri=v('c-pl').split(/[\n,]/).map(s=>s.trim().slice(0,24)).filter(Boolean);
+    const nome=v('c-nome'),q=euro(v('c-q')),io=v('c-io');
     if(!nome||!io||q===null)return dire('Servono nome del torneo, quota e il tuo nome.');
-    const n=v('pin1');if(!/^\d{6}$/.test(n))return dire('Il PIN ha 6 cifre.');if(n!==v('pin2'))return dire('I due PIN non coincidono.');
-    if([io,...altri].some((p,i,a)=>a.findIndex(q=>q.toLowerCase()===p.toLowerCase())!==i))return dire('Ci sono due giocatori con lo stesso nome.');
-    const pl=[io,...altri].map(n=>({id:cod(6),nome:n})),id=cod(8),t={nome,q,min:1,org:pl[0].id,pl,acc:Object.fromEntries(pl.map(p=>[p.id,0]))};
+    if(codice(io).length<3)return dire('Il nickname deve avere almeno 2 lettere o numeri.');
+    if(PW.length<6)return dire('La password deve avere almeno 6 caratteri.');
+    const n=PW,pl=[{id:codice(io),nome:io}],id=cod(8),t={nome,q,min:1,org:pl[0].id,pl,acc:{[pl[0].id]:0}};
     creando=true;
     try{await fb.createUserWithEmailAndPassword(fb.auth,mail(id,t.org,0),n);if(!await put('tornei/'+id,t))return}
     catch(e){return dire(erroreAccesso(e))}finally{creando=false}
-    pulisci('c-');S.nuovo=false;S.tab='r';apriTorneo(id)},
+    pulisci('c-');PW='';vedi=false;mem('gia','1');S.primo=false;S.nuovo=false;S.tab='r';apriTorneo(id)},
   async apri(x){const l=v('n-l-'+x);if(!l)return dire('Metti data e ora di chiusura.');const t=T();
     if(await put(`${base()}/giornate/${x}`,{n:+x,lock:+new Date(l),q:t.q,min:t.min,...(PRE?.n===+x?{m:PRE.m,k:PRE.k}:{m:CAL[x].split(',')}),r:[]})){PRE=null;pulisci('n-');delete F['d-new'];S.n=+x;scrollTo(0,0)}},
   async aggiorna(){await risultatiLive(true)},
@@ -355,14 +365,14 @@ const A={
   async lock(){const g=G(),l=v('l-'+g.n);if(!l)return dire('Metti data e ora.');if(await put(`${base()}/giornate/${g.n}`,{...nudo(g),lock:+new Date(l)})){delete F['l-'+g.n];dire('Chiusura aggiornata')}},
   async elimina(){const g=G();if(sure!=='g'+g.n){sure='g'+g.n;return}sure='';for(const s of X.s.filter(s=>s.n===g.n))if(!await put(`${base()}/schedine/${s.id}`,null))return;for(const p of X.p.filter(p=>p.id.startsWith(g.n+'_')))await put(`${base()}/pagati/${p.id}`,null);if(await put(`${base()}/giornate/${g.n}`,null))S.n=null},
   async off(x){const t=T();await put(base(),{...nudo(t),pl:t.pl.map(p=>p.id===x?{...p,off:!p.off}:p)})},
-  async agg(){const t=T(),n=v('g-pl');if(!n)return dire('Scrivi il nome.');if(t.pl.some(p=>p.nome.toLowerCase()===n.toLowerCase()))return dire('C’è già un giocatore con questo nome.');if(await put(base(),{...nudo(t),...nuovoPl(t,n)}))delete F['g-pl']},
+  async agg(){const t=T(),n=v('g-pl');if(!n)return dire('Scrivi il nome.');if(codice(n).length<3)return dire('Servono almeno 2 lettere o numeri.');if(t.pl.some(p=>codice(p.nome)===codice(n)))return dire('C’è già un giocatore con questo nome.');if(await put(base(),{...nudo(t),...nuovoPl(t,n)}))delete F['g-pl']},
   async regole(){const q=euro(v('g-q'));if(q===null)return dire('Quota non valida.');if(await put(base(),{...nudo(T()),q,min:+v('g-min')})){pulisci('g-');dire('Regole salvate')}},
   async copia(){try{await navigator.clipboard.writeText(messaggio(G()));dire('Copiato: incollalo nella chat')}catch{dire('Il telefono non permette la copia qui.')}}
 };
 addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(!['elimina','azzera','uscita'].includes(b.dataset.a))sure='';b.disabled=true;try{await A[b.dataset.a](b.dataset.v)}finally{b.disabled=false;disegna()}});
-addEventListener('input',e=>{const t=e.target;if(!t.id||t.dataset.paga||'pin' in t.dataset||t.id.startsWith('sel-'))return;
+addEventListener('input',e=>{const t=e.target;if('pin' in t.dataset){PW=t.value;return}if(!t.id||t.dataset.paga||t.id.startsWith('sel-'))return;
   if('sc' in t.dataset){t.value=t.value.replace(/\D/g,'');if(t.value){const a=[...document.querySelectorAll('[data-sc]')],n=a[a.indexOf(t)+1];if(n&&n.id.split('-')[0]===t.id.split('-')[0])setTimeout(()=>{n.focus();n.select()})}}
-  F[t.id]=t.type==='checkbox'?t.checked:t.value;if(t.id==='a-chi')t.blur()});
+  F[t.id]=t.type==='checkbox'?t.checked:t.value;});
 addEventListener('change',async e=>{const t=e.target,x=t.value;
   if(t.dataset.paga){const d=JSON.parse(t.dataset.paga);await put(`${base()}/pagati/${d.n}_${d.da}_${d.a}`,t.checked?{...d,il:Date.now()}:null)}
   else if(t.id==='sel-me'){S.me=x;S.who=null}else if(t.id==="sel-n"){S.n=+x;scrollTo(0,0)}else if(t.id==='sel-who')S.who=x;else if(t.id!=='n-n')return;
