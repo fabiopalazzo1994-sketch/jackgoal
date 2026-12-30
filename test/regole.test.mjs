@@ -4,7 +4,7 @@ import {initializeTestEnvironment as init,assertSucceeds as si,assertFails as no
 import {doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,collection,writeBatch} from 'firebase/firestore';
 const T='tornei/abcd2345',t={nome:'Prova',q:500,min:1,org:'org',pl:[],acc:{org:0,ugo:0,pia:1}},M=Array(10).fill('A-B'),P=Array(10).fill('1-0');
 let env;
-const da=(p,v=0,tid='abcd2345')=>env.authenticatedContext(p+v,{email:`${p}.${v}@${tid}.dieciesatti.app`}).firestore();
+const da=(p,v=0,tid='abcd2345')=>env.authenticatedContext(p+v,{email:`${p}.${v}@${tid}.jackgoal.example.com`}).firestore();
 const gioca=(db,n,p,io)=>{const b=writeBatch(db),g=`${T}/giornate/${n}`;b.set(doc(db,`${g}/schedine/${p}`),{s:P,da:io});b.set(doc(db,`${g}/giocate/${p}`),{da:io,il:1});return b.commit()};
 const G=(n,lock)=>({n,lock,q:500,min:1,m:M,r:[]});
 before(async()=>{

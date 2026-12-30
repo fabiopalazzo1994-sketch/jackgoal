@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
-<title>Dieci Esatti</title>
+<title>Jackgoal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest">
 <script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('[rel=manifest]').remove()</script>
 <meta name="description" content="Torneo privato sui risultati esatti della Serie A"><meta name="robots" content="noindex">
-<meta name="theme-color" content="#1d1213"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dieci Esatti">
+<meta name="theme-color" content="#1d1213"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jackgoal">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -54,7 +54,7 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 #msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:8px;z-index:5}
 .demo{background:var(--ok);padding:10px 0}
 </style>
-<header><div class="w row sp"><h1>Dieci Esatti</h1><div id="top"></div></div></header>
+<header><div class="w row sp"><h1>Jackgoal</h1><div id="top"></div></div></header>
 <div id="demo" class="demo" hidden><div class="w row sp"><small>Torneo di prova: nomi, risultati e schedine sono inventati e non vengono salvati.</small><button data-a="esci">Esci dalla prova</button></div></div>
 <nav id="nav" hidden><div class="w"></div></nav>
 <main><div class="w" id="app"><p>Carico il torneo…</p></div></main>
@@ -124,8 +124,8 @@ let mt;function dire(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeou
 const righe=q=>q.docs.map(d=>({...d.data(),id:d.id}));
 const cod=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 // Ogni giocatore ha un accesso Firebase con una mail tecnica finta: nessuna mail viene mai spedita.
-const mail=(tid,p,ver)=>`${p}.${ver}@${tid}.dieciesatti.app`;
-const chiE=u=>{const m=/^([^.]+)\.(\d+)@([^.]+)\.dieciesatti\.app$/.exec(u?.email||'');return m&&{p:m[1],ver:+m[2],tid:m[3]}};
+const mail=(tid,p,ver)=>`${p}.${ver}@${tid}.jackgoal.example.com`;
+const chiE=u=>{const m=/^([^.]+)\.(\d+)@([^.]+)\.jackgoal\.example\.com$/.exec(u?.email||'');return m&&{p:m[1],ver:+m[2],tid:m[3]}};
 let stopT=null,stopG=[],giri={},utente=null;
 const stopGiro=n=>{for(const k of ['a','b','c'])giri[n]?.[k]?.();delete giri[n]};
 function stopDati(){stopG.forEach(f=>f());stopG=[];Object.keys(giri).forEach(stopGiro);X.g=[];X.s=[];X.p=[]}

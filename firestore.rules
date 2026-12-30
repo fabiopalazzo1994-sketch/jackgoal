@@ -1,13 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ogni giocatore ha l'accesso "<giocatore>.<versione PIN>@<torneo>.dieciesatti.app"
+    // Ogni giocatore ha l'accesso "<giocatore>.<versione PIN>@<torneo>.jackgoal.example.com"
     function io() { return request.auth.token.email.split('[.@]')[0]; }
     function torneo(t) { return get(/databases/$(database)/documents/tornei/$(t)).data; }
     function dentro(t) {
       return request.auth != null
         && io() in torneo(t).acc
-        && request.auth.token.email == io() + '.' + string(torneo(t).acc[io()]) + '@' + t + '.dieciesatti.app';
+        && request.auth.token.email == io() + '.' + string(torneo(t).acc[io()]) + '@' + t + '.jackgoal.example.com';
     }
     function organizza(t) { return dentro(t) && torneo(t).org == io(); }
     function aperta(t, n) {
@@ -22,7 +22,7 @@ service cloud.firestore {
       allow get: if true; // serve per scegliere il proprio nome dal link di invito
       allow create: if request.auth != null
         && request.resource.data.acc[request.resource.data.org] == 0
-        && request.auth.token.email == request.resource.data.org + '.0@' + t + '.dieciesatti.app';
+        && request.auth.token.email == request.resource.data.org + '.0@' + t + '.jackgoal.example.com';
       allow update: if organizza(t)
         && request.resource.data.org == resource.data.org
         && request.resource.data.acc[resource.data.org] == resource.data.acc[resource.data.org];

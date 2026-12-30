@@ -1,5 +1,5 @@
 // Prima la rete, la copia salvata solo se manca la connessione.
-const C='dieci-1';
+const C='jackgoal-1';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
