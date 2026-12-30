@@ -1,0 +1,13 @@
+{
+  "name": "dieci-esatti",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-dieci \"node --test test/regole.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "*",
+    "firebase": "*",
+    "firebase-tools": "*"
+  }
+}

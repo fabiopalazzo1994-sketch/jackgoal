@@ -1,0 +1,23 @@
+name: Aggiorna le partite
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  contents: write
+concurrency: partite
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node aggiorna.mjs
+      - run: |
+          git diff --quiet && exit 0
+          git config user.name "aggiorna-partite"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -am "Aggiorna le partite"
+          git pull --rebase
+          git push

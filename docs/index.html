@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Dieci Esatti</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('[rel=manifest]').remove()</script>
+<meta name="description" content="Torneo privato sui risultati esatti della Serie A"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d1213"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dieci Esatti">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8d8cc,#1f1315);--card:light-dark(#fff6f1,#2d1d20);--ink:light-dark(#1d1213,#fbe6dd);--mut:light-dark(#6d4a45,#c9a59b);--line:light-dark(#dfb3a4,#523438);--blu:light-dark(#1238c4,#9db4ff);--onblu:light-dark(#fff,#101a45);--ok:light-dark(#cfe0ff,#26376f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:30px}h3{font-size:22px}p{margin:0}
+.w{max-width:960px;margin:auto;padding:0 16px}
+button,input,select,textarea{font:inherit;color:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px;max-width:100%}
+textarea{width:100%;min-height:84px}
+button{cursor:pointer;font-weight:600}button.go{background:var(--blu);color:var(--onblu);border-color:var(--blu)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+.stack{display:grid;gap:16px}.card{background:var(--card);border-radius:8px;padding:16px}
+.mut{color:var(--mut)}small{font-size:14px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:6px;font-weight:600;text-decoration:none;background:var(--blu);color:var(--onblu)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--ink);color:var(--bg);padding:12px 0}
+header h1{font-size:28px}header select{background:transparent;border-color:var(--mut);color:inherit;max-width:46vw}header option{color:#111;background:#fff}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:2px solid var(--ink)}
+nav .w{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{border:0;border-radius:0;background:none;padding:12px 2px;font-size:15px;border-bottom:4px solid transparent}nav button[aria-current=true]{border-color:var(--blu);color:var(--blu)}
+main{padding:20px 0 90px}
+.pot{background:var(--blu);color:var(--onblu);border-radius:8px;padding:18px 16px;display:grid;gap:4px;position:relative}
+.pot .num{font-size:clamp(64px,19vw,112px);line-height:.9}
+.pot::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:10px;background:radial-gradient(circle,var(--bg) 4.5px,transparent 5px) 0 0/16px 10px}
+.m{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-weight:500}
+.m>:first-child{text-align:right}.sc{display:flex;gap:6px;align-items:center}
+.sc input{width:46px;text-align:center;padding:4px;font:700 22px "Barlow Condensed",sans-serif}
+.sc b,.res{font:700 22px "Barlow Condensed",sans-serif;min-width:44px;text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr}.seg button{border-radius:6px 0 0 6px}.seg button+button{border-radius:0 6px 6px 0;border-left:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{border:1px solid var(--line);border-radius:5px;padding:3px 9px;font-size:15px}.chip b{font-family:"Barlow Condensed",sans-serif;font-size:18px;margin-left:4px}
+.hit{background:var(--ok);border-color:var(--blu);box-shadow:inset 0 0 0 1px var(--blu)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.pl{display:grid;grid-template-columns:1fr auto;padding:4px 8px;margin:0 -8px;border-radius:4px;font-size:15px}.pl b{font-family:"Barlow Condensed",sans-serif;font-size:18px}
+table{width:100%;border-collapse:collapse}td,th{padding:11px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{font-size:14px;font-weight:500;color:var(--mut)}
+.debt{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.debt .num{font-size:26px}
+.debt label{display:flex;align-items:center;gap:10px;grid-column:1/-1}.debt input{width:26px;height:26px;min-height:0;accent-color:var(--blu)}.done .num{text-decoration:line-through;opacity:.6}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:8px;z-index:5}
+.demo{background:var(--ok);padding:10px 0}
+</style>
+<header><div class="w row sp"><h1>Dieci Esatti</h1><div id="top"></div></div></header>
+<div id="demo" class="demo" hidden><div class="w row sp"><small>Torneo di prova: nomi, risultati e schedine sono inventati e non vengono salvati.</small><button data-a="esci">Esci dalla prova</button></div></div>
+<nav id="nav" hidden><div class="w"></div></nav>
+<main><div class="w" id="app"><p>Carico il torneo…</p></div></main>
+<div id="msg" role="status" hidden></div>
+<script type="module">
+import {partite} from './espn.js';
+import config from './config.js';
+{
+// Calendario Serie A 2026/27, giornate 17-38. Scadenza = primo fischio d'inizio, dove l'orario è già ufficiale.
+const CAL={17:"Cagliari-Genoa,Fiorentina-Lazio,Torino-Venezia,Roma-Frosinone,Monza-Milan,Inter-Sassuolo,Como-Lecce,Udinese-Atalanta,Parma-Napoli,Bologna-Juventus",18:"Genoa-Monza,Venezia-Roma,Milan-Fiorentina,Juventus-Torino,Frosinone-Bologna,Lecce-Parma,Atalanta-Como,Lazio-Inter,Sassuolo-Udinese,Napoli-Cagliari",19:"Monza-Frosinone,Roma-Milan,Bologna-Genoa,Como-Lazio,Fiorentina-Lecce,Parma-Venezia,Torino-Atalanta,Inter-Juventus,Cagliari-Sassuolo,Udinese-Napoli",20:"Parma-Inter,Atalanta-Roma,Cagliari-Como,Lazio-Bologna,Napoli-Fiorentina,Lecce-Udinese,Sassuolo-Monza,Milan-Torino,Juventus-Genoa,Venezia-Frosinone",21:"Bologna-Atalanta,Fiorentina-Sassuolo,Lecce-Torino,Inter-Venezia,Roma-Udinese,Genoa-Parma,Como-Napoli,Frosinone-Milan,Juventus-Cagliari,Monza-Lazio",22:"Atalanta-Fiorentina,Cagliari-Parma,Genoa-Lecce,Lazio-Venezia,Milan-Juventus,Monza-Roma,Napoli-Inter,Sassuolo-Como,Torino-Frosinone,Udinese-Bologna",23:"Atalanta-Lazio,Bologna-Milan,Como-Monza,Fiorentina-Udinese,Inter-Cagliari,Juventus-Sassuolo,Lecce-Napoli,Parma-Frosinone,Roma-Torino,Venezia-Genoa",24:"Bologna-Como,Cagliari-Lazio,Frosinone-Fiorentina,Genoa-Atalanta,Inter-Milan,Monza-Lecce,Napoli-Juventus,Roma-Parma,Torino-Sassuolo,Udinese-Venezia",25:"Atalanta-Monza,Como-Torino,Fiorentina-Inter,Juventus-Bologna,Lazio-Napoli,Lecce-Frosinone,Milan-Genoa,Sassuolo-Roma,Udinese-Parma,Venezia-Cagliari",26:"Bologna-Lecce,Cagliari-Udinese,Como-Milan,Frosinone-Napoli,Genoa-Lazio,Inter-Atalanta,Monza-Juventus,Parma-Sassuolo,Roma-Venezia,Torino-Fiorentina",27:"Atalanta-Torino,Fiorentina-Venezia,Juventus-Roma,Lazio-Frosinone,Lecce-Como,Milan-Cagliari,Monza-Genoa,Napoli-Parma,Sassuolo-Bologna,Udinese-Inter",28:"Bologna-Napoli,Cagliari-Fiorentina,Como-Udinese,Frosinone-Monza,Genoa-Roma,Lazio-Juventus,Milan-Sassuolo,Parma-Lecce,Torino-Inter,Venezia-Atalanta",29:"Atalanta-Milan,Fiorentina-Genoa,Inter-Frosinone,Juventus-Como,Monza-Bologna,Napoli-Venezia,Parma-Lazio,Roma-Lecce,Sassuolo-Cagliari,Udinese-Torino",30:"Cagliari-Napoli,Como-Fiorentina,Frosinone-Udinese,Genoa-Inter,Lecce-Lazio,Milan-Monza,Roma-Bologna,Sassuolo-Atalanta,Torino-Juventus,Venezia-Parma",31:"Bologna-Venezia,Cagliari-Atalanta,Fiorentina-Milan,Frosinone-Genoa,Inter-Roma,Juventus-Lecce,Lazio-Torino,Napoli-Sassuolo,Parma-Como,Udinese-Monza",32:"Atalanta-Udinese,Bologna-Cagliari,Como-Frosinone,Fiorentina-Parma,Milan-Napoli,Monza-Inter,Roma-Lazio,Sassuolo-Lecce,Torino-Genoa,Venezia-Juventus",33:"Cagliari-Monza,Frosinone-Roma,Genoa-Sassuolo,Inter-Bologna,Juventus-Fiorentina,Lazio-Como,Lecce-Milan,Napoli-Udinese,Parma-Atalanta,Venezia-Torino",34:"Atalanta-Juventus,Bologna-Fiorentina,Como-Inter,Lecce-Cagliari,Milan-Lazio,Monza-Venezia,Roma-Napoli,Sassuolo-Frosinone,Torino-Parma,Udinese-Genoa",35:"Fiorentina-Roma,Frosinone-Atalanta,Genoa-Cagliari,Inter-Lecce,Lazio-Sassuolo,Napoli-Monza,Parma-Milan,Torino-Bologna,Udinese-Juventus,Venezia-Como",36:"Bologna-Frosinone,Cagliari-Torino,Como-Atalanta,Juventus-Inter,Lazio-Udinese,Lecce-Fiorentina,Milan-Roma,Monza-Parma,Napoli-Genoa,Sassuolo-Venezia",37:"Atalanta-Lecce,Fiorentina-Monza,Frosinone-Cagliari,Genoa-Bologna,Inter-Lazio,Parma-Juventus,Roma-Como,Torino-Napoli,Udinese-Sassuolo,Venezia-Milan",38:"Bologna-Parma,Cagliari-Roma,Como-Genoa,Juventus-Frosinone,Lazio-Fiorentina,Lecce-Venezia,Milan-Udinese,Monza-Torino,Napoli-Atalanta,Sassuolo-Inter"};
+const KO={17:"2027-01-02T12:30+01:00",18:"2027-01-05T18:30+01:00",19:"2027-01-09T15:00+01:00",20:"2027-01-15T18:30+01:00",21:"2027-01-22T20:45+01:00"};
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eu=c=>(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const loc=d=>{const x=new Date(d);if(isNaN(x))return'';return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const quando=d=>new Date(d).toLocaleString('it-IT',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const isScore=s=>/^\d+-\d+$/.test(s||'');
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+
+// S = dove sono nell'app, F = quello che è scritto nei campi, X = i dati del torneo
+let S={tab:'g',tid:null,n:null,view:'m',me:null,who:null,demo:false,nuovo:false,primo:false},F={},X={t:[],g:[],s:[],p:[]};
+let fb=null,ready=false,late=false,sure='',stale=false,creando=false,installa=null;
+
+// ---------- Regole del gioco ----------
+const ULTIMA=38,segno=x=>{const [a,b]=x.split('-');return Math.sign(a-b)};
+function calcola(rounds,schedine){
+  let pot=0,dati={},fermo=false;const out={};
+  for(const g of [...rounds].sort((a,b)=>a.n-b.n)){
+    const ps=schedine.filter(s=>s.n===g.n),hits={};
+    for(const s of ps)hits[s.p]=s.s.filter((x,i)=>isScore(g.r?.[i])&&x===g.r[i]).length;
+    const finita=g.m.every((_,i)=>g.r?.[i]),riporto=fermo?0:pot,o=out[g.n]={hits,finita,riporto,debiti:[],vincitori:[],netto:{},ps};
+    o.pot=riporto+g.q*ps.length;
+    if(!finita)fermo=true;
+    if(fermo){o.stato=finita?'attesa':'aperta';continue}
+    for(const s of ps)dati[s.p]=(dati[s.p]||0)+g.q;
+    pot=o.pot;
+    const max=Math.max(0,...Object.values(hits));
+    if(!ps.length||(max<g.min&&g.n!==ULTIMA)){o.stato='rinviata';continue}
+    o.stato='vinta';let punti=hits;
+    if(max<g.min){ // ultima giornata senza vincitore: contano i segni 1X2
+      punti=o.segni=Object.fromEntries(ps.map(s=>[s.p,s.s.filter((x,i)=>isScore(g.r[i])&&isScore(x)&&segno(x)===segno(g.r[i])).length]))}
+    const top=Math.max(...Object.values(punti));o.vincitori=ps.filter(s=>punti[s.p]===top).map(s=>s.p).sort();
+    const k=o.vincitori.length,parte=Math.floor(pot/k);let resto=pot-parte*k;o.parte=parte;
+    for(const p in dati)o.netto[p]=-dati[p];
+    for(const p of o.vincitori)o.netto[p]=(o.netto[p]||0)+parte+(resto-->0?1:0);
+    const dare=Object.entries(o.netto).filter(x=>x[1]<0).map(x=>[x[0],-x[1]]),avere=Object.entries(o.netto).filter(x=>x[1]>0).map(x=>[...x]);
+    let j=0;for(const d of dare)while(d[1]>0&&j<avere.length){const c=Math.min(d[1],avere[j][1]);o.debiti.push({n:g.n,da:d[0],a:avere[j][0],c});d[1]-=c;avere[j][1]-=c;if(!avere[j][1])j++}
+    pot=0;dati={};
+  }
+  return out;
+}
+
+// ---------- Salvataggio ----------
+const T=()=>X.t.find(t=>t.id===S.tid),base=()=>'tornei/'+S.tid;
+const coll={giornate:'g',schedine:'s',pagati:'p'};
+async function put(path,data){
+  if(S.demo){const a=path.split('/'),k=a.length===2?'t':coll[a[2]],id=a.at(-1);X[k]=X[k].filter(d=>d.id!==id);if(data)X[k].push({...data,id});return true}
+  if(!fb||!navigator.onLine){dire('Sei senza connessione: non ho salvato.');return false}
+  const {db,doc,writeBatch}=fb,b=writeBatch(db),a=path.split('/');
+  const w=(p,d)=>d?b.set(doc(db,p),d):b.delete(doc(db,p));
+  if(a[2]==='schedine'){const [n,p]=a[3].split('_'),g=`${a[0]}/${a[1]}/giornate/${n}`;
+    w(`${g}/schedine/${p}`,data&&{s:data.s,da:S.me});w(`${g}/giocate/${p}`,data&&{da:S.me,il:Date.now()})}
+  else w(path,data);
+  try{await Promise.race([b.commit(),new Promise((_,no)=>setTimeout(()=>no({code:'lento'}),12e3))]);return true}
+  catch(e){dire(e.code==='permission-denied'?'Operazione non permessa: forse il tempo è scaduto.':'Non ho conferma del salvataggio. Controlla la connessione e riprova.');return false}
+}
+let mt;function dire(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4500)}
+const righe=q=>q.docs.map(d=>({...d.data(),id:d.id}));
+const cod=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+// Ogni giocatore ha un accesso Firebase con una mail tecnica finta: nessuna mail viene mai spedita.
+const mail=(tid,p,ver)=>`${p}.${ver}@${tid}.dieciesatti.app`;
+const chiE=u=>{const m=/^([^.]+)\.(\d+)@([^.]+)\.dieciesatti\.app$/.exec(u?.email||'');return m&&{p:m[1],ver:+m[2],tid:m[3]}};
+let stopT=null,stopG=[],giri={},utente=null;
+const stopGiro=n=>{for(const k of ['a','b','c'])giri[n]?.[k]?.();delete giri[n]};
+function stopDati(){stopG.forEach(f=>f());stopG=[];Object.keys(giri).forEach(stopGiro);X.g=[];X.s=[];X.p=[]}
+function apriTorneo(id){
+  stopT?.();stopT=null;stopDati();S.tid=id;S.n=S.who=S.me=null;X.t=[];ready=!id;
+  if(!id)return disegna();
+  mem('torneo',id);history.replaceState(null,'',location.pathname+'?t='+id);
+  stopT=fb.onSnapshot(fb.doc(fb.db,'tornei/'+id),d=>{ready=true;X.t=d.exists()?[{...d.data(),id}]:[];identifica()},()=>{ready=true;agg()});
+}
+function identifica(){
+  const w=chiE(utente),t=T(),me=w&&t&&w.tid===t.id&&t.acc[w.p]===w.ver?w.p:null;
+  if(me!==S.me){S.me=me;stopDati();if(me)segui()}
+  agg();
+}
+function segui(){
+  const {db,collection,onSnapshot}=fb,no=()=>dire('Collegamento perso. Chiudi e riapri l’app.');
+  X.carico=true;
+  stopG.push(onSnapshot(collection(db,base()+'/giornate'),q=>{X.carico=false;X.g=righe(q);ascolta();unisci()},no),
+    onSnapshot(collection(db,base()+'/pagati'),q=>{X.p=righe(q);agg()},no));
+}
+// Prima della chiusura il server lascia leggere solo la propria schedina; dopo, tutte.
+function ascolta(){
+  const {db,collection,doc,onSnapshot}=fb;
+  for(const n in giri)if(!X.g.some(g=>g.n===+n))stopGiro(n);
+  for(const g of X.g){const r=giri[g.n]??={segni:[],mia:null,tutte:null},p=`${base()}/giornate/${g.n}`;
+    r.a??=onSnapshot(collection(db,p+'/giocate'),q=>{r.segni=righe(q);unisci()},()=>{});
+    r.b??=onSnapshot(doc(db,`${p}/schedine/${S.me}`),d=>{r.mia=d.exists()?d.data():null;unisci()},()=>{});
+    if(chiusa(g))r.c??=onSnapshot(collection(db,p+'/schedine'),q=>{r.tutte=righe(q);unisci()},()=>{r.c=null})}
+}
+function unisci(){
+  X.s=X.g.flatMap(g=>{const r=giri[g.n],o=(p,s,da)=>({id:g.n+'_'+p,n:g.n,p,s,da});if(!r)return[];
+    return chiusa(g)&&r.tutte?r.tutte.map(d=>o(d.id,d.s,d.da)):r.segni.map(d=>o(d.id,d.id===S.me&&r.mia?r.mia.s:Array(10).fill(''),d.da))});
+  agg();
+}
+const attesa=()=>!S.demo&&(X.carico||X.g.some(g=>chiusa(g)&&!giri[g.n]?.tutte));
+function agg(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'){stale=true;return}disegna()}
+addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))disegna()},150));
+
+// ---------- Schermate ----------
+const val=(id,d='')=>E(F[id]??d);
+const nome=p=>T()?.pl.find(x=>x.id===p)?.nome||'?';
+const org=()=>T()?.org===S.me;
+const attivi=()=>T().pl.filter(p=>!p.off);
+// Risultati: quelli salvati contano per primi, poi quelli finali arrivati da ESPN.
+let LV={},PRE=null,letto=0;
+const eff=g=>({...g,r:g.m.map((_,i)=>g.r?.[i]||(LV[g.n]?.[i]?.s==='fine'?LV[g.n][i].r:''))}),GG=()=>X.g.map(eff);
+const giorno=d=>loc(d).slice(0,10),quandoB=d=>new Date(d).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+async function risultatiLive(avvisa){
+  if(S.demo||!S.me||document.hidden)return;
+  const ap=GG().filter(g=>chiusa(g)&&g.r.some(x=>!x));if(!ap.length){if(avvisa)dire('Nessun risultato da aggiornare.');return}
+  let ok=true;
+  for(const g of ap)try{
+    const ps=await partite(giorno(g.lock),giorno(Math.min(Date.now(),+new Date(g.lock)+6*864e5))),x={};
+    g.m.forEach((m,i)=>{const e=ps.find(p=>p.m===m);if(e)x[i]=e});LV[g.n]={...LV[g.n],...x};
+    const raw=X.g.find(y=>y.n===g.n);if(!raw)continue;
+    const nuovi=eff(raw);if(org()&&nuovi.r.some((y,i)=>y&&!raw.r?.[i]))await put(`${base()}/giornate/${g.n}`,nudo(nuovi));
+  }catch{ok=false}
+  letto=Date.now();agg();if(avvisa)dire(ok?'Risultati aggiornati':'ESPN non risponde: riprova tra poco.');
+}
+const chiusa=g=>Date.now()>=new Date(g.lock);
+const opt=(v,t,s)=>`<option value="${E(v)}"${String(v)===String(s)?' selected':''}>${E(t)}</option>`;
+const campi=(pre,i,s)=>{const v=(isScore(s)?s:'-').split('-');return `<span class="sc"><input id="${pre}-${i}-0" data-sc inputmode="numeric" maxlength="2" aria-label="Gol casa" value="${val(`${pre}-${i}-0`,v[0])}">–<input id="${pre}-${i}-1" data-sc inputmode="numeric" maxlength="2" aria-label="Gol ospiti" value="${val(`${pre}-${i}-1`,v[1])}"></span>`};
+const sq=m=>m.split('-').map(E);
+
+function disegna(){
+  stale=false;const t=T(),y=scrollY;
+  $('demo').hidden=!S.demo;$('nav').hidden=!t||S.nuovo||!S.me;
+  $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Classifica'],['s','Conti'],['r','Gruppo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${l}</button>`).join('');
+  $('top').innerHTML=!t||!S.me||S.nuovo?'':!S.demo?`<strong>${E(nome(S.me))}</strong>`:`<select id="sel-me" aria-label="Chi sei">${t.pl.map(p=>opt(p.id,p.nome,S.me)).join('')}</select>`;
+  $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Carico il torneo…'}</p>`:S.nuovo?crea():!S.tid?casa():!t?perso():!S.me?accesso():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:classifica,s:conti,r:gruppo}[S.tab]();
+  scrollTo(0,y);
+}
+function crea(){return `<div class="stack"><div><h2>Crea il tuo torneo</h2><p class="mut">Dieci partite, dieci risultati esatti. Chi ne azzecca di più prende il montepremi.</p></div>
+<div class="card stack"><label>Nome del torneo<input id="c-nome" maxlength="40" value="${val('c-nome')}"></label>
+<label>Quota a giornata, in euro<input id="c-q" inputmode="decimal" value="${val('c-q','5')}"></label>
+<label>Il tuo nome (sarai l’organizzatore)<input id="c-io" maxlength="24" value="${val('c-io')}"></label>
+<label>Gli altri giocatori, uno per riga<textarea id="c-pl">${val('c-pl')}</textarea></label>${pin("Scegli il tuo PIN di 6 cifre","pin1")}${pin("Riscrivi il PIN","pin2")}
+<div class="row"><button class="go" data-a="crea">Crea torneo</button><button data-a="annulla">Annulla</button></div></div></div>`}
+const pin=(l,id)=>`<label>${l}<input id="${id}" type="password" inputmode="numeric" maxlength="6" autocomplete="off" data-pin></label>`;
+function casa(){return `<div class="stack"><div><h2>Il torneo dei risultati esatti</h2><p class="mut">Dieci partite a giornata. Chi ne azzecca di più prende il montepremi.</p></div>
+<div class="card stack"><h3>Hai un invito?</h3><label>Codice del torneo<input id="e-cod" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></label><button class="go" data-a="codice">Entra</button><small class="mut">Se hai ricevuto il link, basta aprirlo: il codice è già dentro.</small></div>
+<div class="card stack"><h3>Organizzi tu?</h3><div class="row"><button data-a="nuovo">Crea un torneo</button><button data-a="prova">Guarda un torneo di prova</button></div></div></div>`}
+function perso(){return '<div class="stack"><h2>Torneo non trovato</h2><p>Controlla il link o il codice con chi ti ha invitato.</p><button data-a="uscita">Torna all’inizio</button></div>'}
+function accesso(){const t=T();return `<div class="stack"><div><h2>${E(t.nome)}</h2><p class="mut">Scegli il tuo nome ed entra con il PIN. Non serve la mail.</p></div>
+<div class="seg">${[['','Ho già il PIN'],['1','È la prima volta']].map(([k,l])=>`<button data-a="primo" data-v="${k}" aria-pressed="${!!S.primo===!!k}">${l}</button>`).join('')}</div>
+<div class="card stack"><label>Chi sei<select id="a-chi">${opt('','Scegli il tuo nome',F['a-chi']??'')}${attivi().map(p=>opt(p.id,p.nome,F['a-chi'])).join('')}</select></label>
+${pin(S.primo?'Scegli un PIN di 6 cifre':'PIN di 6 cifre','pin1')}${S.primo?pin('Riscrivi il PIN','pin2'):''}<button class="go" data-a="entra">Entra</button><small class="mut">${S.primo?'Ricordalo: ti serve se cambi telefono.':'PIN dimenticato? L’organizzatore può azzerarlo dalla pagina Gruppo.'}</small></div><button data-a="uscita">Non è il mio torneo</button></div>`}
+const inApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+function telefono(){if(S.demo||inApp())return'';const ios=!document.querySelector('[rel=manifest]');
+  return `<div class="card stack"><h3>Metti l’app sul telefono</h3>${installa?'<button class="go" data-a="installa">Installa</button>':ios?'<ol style="margin:0;padding-left:20px"><li>Apri questa pagina con Safari.</li><li>Tocca Condividi, il quadrato con la freccia in su.</li><li>Tocca “Aggiungi alla schermata Home”, poi “Aggiungi”.</li></ol><small class="mut">Al primo avvio l’icona ti richiede nome e PIN.</small>':'<ol style="margin:0;padding-left:20px"><li>Apri questa pagina con Chrome.</li><li>Tocca i tre puntini in alto a destra.</li><li>Tocca “Aggiungi a schermata Home” o “Installa app”.</li></ol>'}${S.tab==='g'?'<button data-a="dopo">Non ora</button>':''}</div>`}
+const invito=()=>`Ti aspetto nel torneo "${T().nome}" sui risultati esatti di Serie A.\nApri il link, tocca il tuo nome e scegli un PIN:\n${location.origin}${location.pathname}?t=${S.tid}`;
+
+function giornata(){
+  const gs=GG().sort((a,b)=>a.n-b.n),R=calcola(gs,X.s);
+  const nuova=org()?formNuova(gs):'';
+  if(!gs.length)return `<div class="stack">${mem('dopo')?'':telefono()}<h2>Nessuna giornata aperta</h2><p>${org()?'Apri la prima: le partite sono già in calendario.':'L’organizzatore deve ancora aprire la prima giornata.'}</p>${nuova}</div>`;
+  const g=gs.find(x=>x.n===S.n)||gs.find(x=>!R[x.n].finita)||gs.at(-1),o=R[g.n],ch=chiusa(g);S.n=g.n;
+  const testo={vinta:`${o.vincitori.length>1?"Vincono":"Vince"} ${o.vincitori.map(nome).join(' e ')} con ${o.segni?o.segni[o.vincitori[0]]+' segni 1X2 azzeccati':o.hits[o.vincitori[0]]+' esatti'}${o.vincitori.length>1?`: ${eu(o.parte)} a testa`:''}`,rinviata:'Nessun vincitore: tutto passa alla prossima giornata',attesa:'Finita: aspetto i risultati delle giornate precedenti'}[o.stato]||(ch?'Schedine chiuse, partite in corso':`Si gioca fino a ${quando(g.lock)}`);
+  return `<div class="stack">${mem('dopo')?'':telefono()}<div class="row sp"><select id="sel-n" aria-label="Giornata">${gs.map(x=>opt(x.n,x.n+'ª giornata',g.n)).join('')}</select><button data-a="copia">Copia per WhatsApp</button></div>
+<section class="pot"><span>Montepremi</span><span class="num">${eu(o.pot)}</span><strong>${E(testo)}</strong><small>${o.ps.length} schedin${o.ps.length===1?'a':'e'} da ${eu(g.q)}${o.riporto?`, più ${eu(o.riporto)} dalle giornate prima`:''}</small></section>
+${ch?schedine(g,o):gioca(g,o)}${org()?formRisultati(g,ch):''}${nuova}</div>`;
+}
+function gioca(g,o){
+  const who=org()?(S.who||S.me):S.me,mia=X.s.find(s=>s.n===g.n&&s.p===who),pre=`p-${g.n}-${who}`;
+  return `<section class="card stack"><div class="row sp"><h3>${who===S.me?'La tua schedina':'Schedina di '+E(nome(who))}</h3><span class="mut">${mia?'Giocata':'Da giocare'}</span></div>
+${org()?`<label>Stai compilando per<select id="sel-who">${attivi().map(p=>opt(p.id,p.nome,who)).join('')}</select></label>`:''}
+<div>${g.m.map((m,i)=>`<div class="m"><span>${sq(m)[0]}</span>${campi(pre,i,mia?.s[i])}<span>${sq(m)[1]}</span>${g.k?.[i]?`<small class="mut" style="grid-column:1/-1;text-align:center">${quandoB(g.k[i])}</small>`:''}</div>`).join('')}</div>
+<button class="go" data-a="salva" data-v="${E(who)}">${mia?'Aggiorna schedina':'Gioca schedina'}</button>
+<details><summary>Incolla i risultati da un messaggio</summary><div class="stack"><textarea id="inc" aria-label="Dieci risultati" placeholder="2-1 0-0 1-1 …">${val('inc')}</textarea><small class="mut">Dieci risultati nello stesso ordine delle partite qui sopra.</small><button data-a="incolla" data-v="${E(pre)}">Compila i campi</button></div></details></section>
+<section class="card"><h3>Chi ha giocato</h3><div class="chips">${attivi().map(p=>`<span class="chip${p.id in o.hits?' hit':''}">${E(p.nome)}: ${p.id in o.hits?(o.ps.find(s=>s.p===p.id).da??p.id)===p.id?'giocata':'inserita dall’organizzatore':'manca'}</span>`).join('')}</div><p class="mut" style="margin-top:10px"><small>I pronostici degli altri compaiono alla chiusura, così nessuno copia.</small></p></section>`;
+}
+function schedine(g,o){
+  const ps=[...o.ps].sort((a,b)=>o.hits[b.p]-o.hits[a.p]||nome(a.p).localeCompare(nome(b.p)));
+  if(!ps.length)return '<p>Nessuno ha giocato questa giornata.</p>';
+  const lv=i=>LV[g.n]?.[i],ris=i=>g.r?.[i]==='x'?'Rinv.':g.r?.[i]||(lv(i)?.s==='live'?lv(i).r:'–'),sotto=i=>g.r?.[i]?'':lv(i)?.s==='live'?'In corso':/rinviata|sospesa/.test(lv(i)?.s||'')?'Partita '+lv(i).s:g.k?.[i]?quandoB(g.k[i]):'',ok=(s,i)=>isScore(g.r?.[i])&&s.s[i]===g.r[i];
+  return `${g.r.some(x=>!x)?'<button data-a="aggiorna">Aggiorna i risultati</button>':''}<div class="seg">${[['m','Per partita'],['p','Per giocatore']].map(([k,l])=>`<button data-a="view" data-v="${k}" aria-pressed="${S.view===k}">${l}</button>`).join('')}</div>
+<div class="grid">${S.view==='m'?g.m.map((m,i)=>`<section class="card"><div class="m" style="padding-top:0"><span>${sq(m)[0]}</span><span class="res">${E(ris(i))}</span><span>${sq(m)[1]}</span></div>${sotto(i)?`<small class="mut">${sotto(i)}</small>`:''}<div class="chips">${ps.map(s=>`<span class="chip${ok(s,i)?' hit':''}">${E(nome(s.p))}<b>${E(s.s[i])}</b></span>`).join('')}</div></section>`).join('')
+  :ps.map(s=>`<section class="card"><div class="row sp" style="margin-bottom:8px"><h3>${E(nome(s.p))}</h3><strong>${o.hits[s.p]} esatt${o.hits[s.p]===1?'o':'i'}</strong></div>${g.m.map((m,i)=>`<div class="pl${ok(s,i)?' hit':''}"><span>${E(m)}</span><b>${E(s.s[i])}</b></div>`).join('')}</section>`).join('')}</div>`;
+}
+function formRisultati(g,ch){
+  const pre='r-'+g.n;
+  return `<details class="card" id="d-ris"${F['d-ris']?' open':''}><summary>Organizzatore: ${ch?'inserisci i risultati':'modifica giornata'}</summary><div class="stack">
+${ch?`<div>${g.m.map((m,i)=>`<div class="m"><span>${sq(m)[0]}</span>${campi(pre,i,g.r?.[i])}<span>${sq(m)[1]}<br><label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="${pre}-${i}-x" style="min-height:0;width:20px;height:20px"${(F[`${pre}-${i}-x`]??g.r?.[i]==='x')?' checked':''}><small>non conta</small></label></span></div>`).join('')}</div><small class="mut">Puoi salvare anche solo le partite finite. “Non conta” serve per i rinvii.</small><button class="go" data-a="risultati">Salva risultati</button>`:''}
+${ch?'':`<label>Chiusura schedine<input type="datetime-local" id="l-${g.n}" value="${val('l-'+g.n,loc(g.lock))}"></label>`}
+<div class="row">${ch?'':'<button data-a="lock">Cambia chiusura</button>'}<button data-a="elimina">${sure==='g'+g.n?'Tocca ancora per eliminare tutto':'Elimina giornata'}</button></div></div></details>`;
+}
+function formNuova(gs){
+  const lib=Object.keys(CAL).map(Number).filter(n=>!gs.some(g=>g.n===n));if(!lib.length)return'';
+  const pross=lib.find(n=>!KO[n]||new Date(KO[n])>Date.now())||lib[0],n=+(F['n-n']||pross),x=lib.includes(n)?n:pross;
+  return `<details class="card" id="d-new"${F['d-new']??!gs.length?' open':''}><summary>Organizzatore: apri una nuova giornata</summary><div class="stack">
+${S.demo?'':`<button class="${PRE?'':'go'}" data-a="carica">Carica la prossima giornata</button><small class="mut">Prende da ESPN partite, orari e chiusura. Poi controlli e confermi.</small>`}
+<label>Giornata<select id="n-n">${lib.map(k=>opt(k,k+'ª giornata',x)).join('')}</select></label>${PRE?.n===x?`<div>${PRE.m.map((m,i)=>`<div class="pl"><span>${E(m)}</span><span class="mut">${PRE.k[i]?quandoB(PRE.k[i]):'orario da definire'}</span></div>`).join('')}</div>${PRE.incerta?'<p><strong>Gli orari non sembrano ancora ufficiali: ricontrolla la chiusura più avanti.</strong></p>':''}`:`<p class="mut">${E(CAL[x].split(',').join(' · '))}</p>`}
+<label>Chiusura schedine<input type="datetime-local" id="n-l-${x}" value="${val('n-l-'+x,KO[x]?loc(KO[x]):'')}"></label>${KO[x]?'':'<small class="mut">Orari non ancora inseriti: metti il fischio d’inizio della prima partita.</small>'}
+<button class="go" data-a="apri" data-v="${x}">Apri la ${x}ª giornata</button></div></details>`;
+}
+function classifica(){
+  const R=Object.values(calcola(GG(),X.s)),st=T().pl.map(p=>{const h=R.filter(o=>p.id in o.hits);return{p,g:h.length,e:h.reduce((a,o)=>a+o.hits[p.id],0),v:R.filter(o=>o.vincitori.includes(p.id)).length,s:R.reduce((a,o)=>a+(o.netto[p.id]||0),0)}}).filter(r=>r.g||!r.p.off).sort((a,b)=>b.e-a.e||b.v-a.v||b.s-a.s);
+  return `<div class="stack"><div><h2>Classifica</h2><p class="mut">In ordine di risultati esatti presi da inizio torneo.</p></div><div class="card"><table><thead><tr><th>Giocatore</th><th>Esatti</th><th>Vinte</th><th>Saldo</th></tr></thead><tbody>${st.map((r,i)=>`<tr><td><strong>${i+1}. ${E(r.p.nome)}</strong></td><td class="num" style="font-size:24px">${r.e}</td><td>${r.v} su ${r.g}</td><td>${r.s>0?'+':''}${eu(r.s)}</td></tr>`).join('')}</tbody></table></div><small class="mut">Il saldo conta solo i montepremi già assegnati.</small></div>`;
+}
+const pagato=d=>X.p.some(p=>p.id===`${d.n}_${d.da}_${d.a}`&&p.c===d.c);
+function conti(){
+  const ds=Object.values(calcola(GG(),X.s)).flatMap(o=>o.debiti).sort((a,b)=>b.n-a.n),ap=ds.filter(d=>!pagato(d)),tot=k=>ap.filter(d=>d[k]===S.me).reduce((a,d)=>a+d.c,0);
+  const r=d=>{const ok=pagato(d),mio=d.a===S.me;return `<div class="debt${ok?' done':''}"><span><strong>${E(nome(d.da))}</strong> paga <strong>${E(nome(d.a))}</strong><br><small class="mut">${d.n}ª giornata</small></span><span class="num">${eu(d.c)}</span>${mio?`<label><input type="checkbox" id="pg-${E(d.n+'_'+d.da+'_'+d.a)}" data-paga="${E(JSON.stringify(d))}"${ok?' checked':''}>Ho ricevuto i soldi</label>`:`<small class="mut">${ok?'Pagamento confermato':'In attesa della conferma di '+E(nome(d.a))}</small>`}</div>`};
+  return `<div class="stack"><h2>Conti</h2><div class="grid"><div class="card"><span class="mut">Devi ricevere</span><div class="num" style="font-size:44px">${eu(tot('a'))}</div></div><div class="card"><span class="mut">Devi dare</span><div class="num" style="font-size:44px">${eu(tot('da'))}</div></div></div>
+${ds.length?`<div class="card"><h3>Da saldare</h3>${ap.map(r).join('')||'<p class="mut" style="padding-top:8px">Tutto pagato.</p>'}</div>${ds.length>ap.length?`<div class="card"><h3>Già saldati</h3>${ds.filter(pagato).map(r).join('')}</div>`:''}`:'<p>Qui compare chi deve pagare chi, appena una giornata ha un vincitore.</p>'}<small class="mut">L’app tiene solo i conti: i soldi ve li scambiate tra voi.</small></div>`;
+}
+function gruppo(){
+  const t=T(),o=org();
+  return `<div class="stack"><h2>${E(t.nome)}</h2>${S.demo?'':`<div class="card stack"><h3>Invita</h3><p>Manda il link nella chat: ognuno sceglie il suo nome e un PIN.</p><div class="row"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Manda su WhatsApp</a><button data-a="link">Copia invito</button></div></div>`}<div class="card stack"><h3>Giocatori</h3><div>${t.pl.map(p=>`<div class="row sp" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${E(p.nome)}${p.id===t.org?' (organizzatore)':''}${p.off?' (ritirato)':''}</span>${o&&p.id!==t.org?`<span class="row">${S.demo?'':`<button data-a="azzera" data-v="${E(p.id)}">${sure==='z'+p.id?'Tocca ancora':'Azzera PIN'}</button>`}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></span>`:''}</div>`).join('')}</div>
+${o?`<label>Nuovo giocatore<input id="g-pl" maxlength="24" value="${val('g-pl')}"></label><button data-a="agg">Aggiungi</button>`:''}</div>
+<div class="card stack"><h3>Regole</h3><ul style="margin:0;padding-left:20px"><li>Ogni schedina costa ${eu(t.q)}. Chi non gioca non paga e non vince.</li><li>Vince chi prende più risultati esatti, con almeno ${t.min}.</li><li>A pari merito il montepremi si divide.</li><li>Se nessuno vince, passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno vince con gli esatti, vince chi azzecca più segni 1X2.</li></ul>
+${o?`<label>Quota a giornata, in euro<input id="g-q" inputmode="decimal" value="${val('g-q',String(t.q/100).replace('.',','))}"></label><label>Esatti minimi per vincere<select id="g-min">${[1,2,3,4,5].map(n=>opt(n,n,F['g-min']??t.min)).join('')}</select></label><small class="mut">Le modifiche valgono per le giornate che apri da ora in poi.</small><button data-a="regole">Salva regole</button>`:''}</div>
+${S.demo?'':telefono()+`<div class="card stack"><h3>Questo telefono</h3><p>Codice del torneo: <strong>${E(S.tid)}</strong></p><div class="row"><button data-a="uscita">${sure==='esco'?'Tocca ancora per uscire':'Esci dal torneo'}</button><button data-a="prova">Guarda un torneo di prova</button></div></div>`}</div>`;
+}
+function messaggio(g){
+  g=eff(g);  const o=calcola(GG(),X.s)[g.n],r=[`*${T().nome}, ${g.n}ª giornata*`,`Montepremi: ${eu(o.pot)}`,''];
+  if(!chiusa(g)){const m=attivi().filter(p=>!(p.id in o.hits)).map(p=>p.nome);r.push('Chiusura: '+quando(g.lock),m.length?'Mancano: '+m.join(', '):'Hanno giocato tutti','',...g.m)}
+  else{for(const s of o.ps)r.push(`*${nome(s.p)}* (${o.hits[s.p]} esatti)`,...g.m.map((m,i)=>`${m} ${s.s[i]}${isScore(g.r?.[i])&&g.r[i]===s.s[i]?' ✓':''}`),'');
+    if(o.stato==='vinta')r.push((o.vincitori.length>1?"Vincono ":"Vince ")+o.vincitori.map(nome).join(' e '),...o.debiti.map(d=>`${nome(d.da)} paga ${eu(d.c)} a ${nome(d.a)}`));if(o.stato==='rinviata')r.push('Nessun vincitore, montepremi alla prossima giornata')}
+  return r.join('\n').trim();
+}
+
+// ---------- Torneo di prova ----------
+function prova(){
+  const pl=['Marco','Luca','Sara','Giulia','Davide'].map(n=>({id:n.toLowerCase(),nome:n})),r17=['2-1','1-2','1-0','3-0','0-2','2-0','2-2','1-1','0-1','1-3'],r18=['1-1','0-2','2-0','2-1','1-0','0-0','3-1','1-2','2-2','3-0'],pool=['1-0','2-1','1-1','0-1','2-0','1-2','0-0','3-1'];
+  const fai=(r,a,si)=>r.map((x,i)=>{if(si.includes(i))return x;let k=(a*3+i*5)%8;while(pool[k]===x)k=(k+1)%8;return pool[k]}),gg=864e5,L=d=>new Date(Date.now()+d*gg).toISOString(),G=(n,l,r)=>({id:''+n,n,lock:L(l),q:500,min:1,m:CAL[n].split(','),r});
+  const H={marco:[0,3,6],luca:[4],sara:[1,3,9],giulia:[],davide:[2,5]};
+  salvati=S.tid;stopT?.();stopT=null;stopDati();
+  X={t:[{id:'demo',nome:'Torneo di prova',q:500,min:1,org:'marco',pl}],g:[G(17,-9,r17),G(18,-3,r18),G(19,2,[])],p:[],
+    s:[...pl.flatMap((p,a)=>[{id:'17_'+p.id,n:17,p:p.id,s:fai(r17,a,[])},{id:'18_'+p.id,n:18,p:p.id,s:fai(r18,a+2,H[p.id])}]),...pl.slice(1,4).map((p,a)=>({id:'19_'+p.id,n:19,p:p.id,s:fai([],a,[])}))]};
+  X.s.filter(s=>s.n===19).forEach((s,a)=>s.s=Array.from({length:10},(_,i)=>pool[(a*3+i*5)%8]));
+  S={...S,demo:true,nuovo:false,tab:'g',tid:'demo',n:null,who:null,me:'marco'};ready=true;
+}
+let salvati=null;
+
+// ---------- Comandi ----------
+const pulisci=p=>{for(const k in F)if(k.startsWith(p))delete F[k]};
+const nuovoPl=(t,n)=>{const id=cod(6);return{pl:[...t.pl,{id,nome:n}],...(t.acc&&{acc:{...t.acc,[id]:0}})}};
+const erroreAccesso=e=>({'auth/email-already-in-use':'Questo nome ha già un PIN: usa “Ho già il PIN”.','auth/invalid-credential':'PIN sbagliato, oppure è la tua prima volta.','auth/too-many-requests':'Troppi tentativi: aspetta qualche minuto.','auth/network-request-failed':'Sei senza connessione.','auth/operation-not-allowed':'Accesso non ancora attivo su Firebase: manca un passaggio della pubblicazione.'}[e.code]||'Accesso non riuscito. Riprova.');
+const euro=s=>{const v=Math.round(parseFloat(String(s).replace(',','.'))*100);return v>=0?v:null};
+const G=()=>X.g.find(g=>g.n===S.n),nudo=({id,...d})=>d;
+const v=i=>$(i)?.value.trim()||'';
+const leggi=(pre,i)=>{const a=v(`${pre}-${i}-0`),b=v(`${pre}-${i}-1`);return /^\d+$/.test(a)&&/^\d+$/.test(b)?`${+a}-${+b}`:null};
+const A={
+  tab(x){S.tab=x;scrollTo(0,0)},view(x){S.view=x},nuovo(){S.nuovo=true},annulla(){S.nuovo=false},prova,dopo(){mem('dopo','1')},primo(x){S.primo=!!x},
+  esci(){S.demo=false;S.tab='g';apriTorneo(salvati)},
+  codice(){const c=v('e-cod').toLowerCase();if(!/^[a-z0-9]{8}$/.test(c))return dire('Il codice ha 8 lettere e numeri.');delete F['e-cod'];apriTorneo(c)},
+  async uscita(){if(S.me&&sure!=='esco'){sure='esco';return}sure='';if(utente)await fb.signOut(fb.auth);try{localStorage.removeItem('torneo')}catch{}history.replaceState(null,'',location.pathname);S.tab='g';apriTorneo(null)},
+  async entra(){
+    const p=v('a-chi'),n=v('pin1');if(!p)return dire('Scegli il tuo nome.');if(!/^\d{6}$/.test(n))return dire('Il PIN ha 6 cifre.');
+    if(S.primo&&n!==v('pin2'))return dire('I due PIN non coincidono.');
+    try{await (S.primo?fb.createUserWithEmailAndPassword:fb.signInWithEmailAndPassword)(fb.auth,mail(S.tid,p,T().acc[p]),n);delete F['a-chi'];S.primo=false;S.tab='g'}
+    catch(e){dire(erroreAccesso(e))}},
+  async installa(){const i=installa;installa=null;i.prompt();await i.userChoice},
+  async link(){try{await navigator.clipboard.writeText(invito());dire('Invito copiato')}catch{dire('Copia non riuscita: usa il pulsante WhatsApp.')}},
+  async azzera(p){if(sure!=='z'+p){sure='z'+p;return}sure='';const t=T();if(await put(base(),{...nudo(t),acc:{...t.acc,[p]:t.acc[p]+1}}))dire(`${nome(p)} ora può scegliere un nuovo PIN con “È la prima volta”.`)},
+  async crea(){
+    const nome=v('c-nome'),q=euro(v('c-q')),io=v('c-io'),altri=v('c-pl').split(/[\n,]/).map(s=>s.trim().slice(0,24)).filter(Boolean);
+    if(!nome||!io||q===null)return dire('Servono nome del torneo, quota e il tuo nome.');
+    const n=v('pin1');if(!/^\d{6}$/.test(n))return dire('Il PIN ha 6 cifre.');if(n!==v('pin2'))return dire('I due PIN non coincidono.');
+    if([io,...altri].some((p,i,a)=>a.findIndex(q=>q.toLowerCase()===p.toLowerCase())!==i))return dire('Ci sono due giocatori con lo stesso nome.');
+    const pl=[io,...altri].map(n=>({id:cod(6),nome:n})),id=cod(8),t={nome,q,min:1,org:pl[0].id,pl,acc:Object.fromEntries(pl.map(p=>[p.id,0]))};
+    creando=true;
+    try{await fb.createUserWithEmailAndPassword(fb.auth,mail(id,t.org,0),n);if(!await put('tornei/'+id,t))return}
+    catch(e){return dire(erroreAccesso(e))}finally{creando=false}
+    pulisci('c-');S.nuovo=false;S.tab='r';apriTorneo(id)},
+  async apri(x){const l=v('n-l-'+x);if(!l)return dire('Metti data e ora di chiusura.');const t=T();
+    if(await put(`${base()}/giornate/${x}`,{n:+x,lock:+new Date(l),q:t.q,min:t.min,...(PRE?.n===+x?{m:PRE.m,k:PRE.k}:{m:CAL[x].split(',')}),r:[]})){PRE=null;pulisci('n-');delete F['d-new'];S.n=+x;scrollTo(0,0)}},
+  async aggiorna(){await risultatiLive(true)},
+  async carica(){
+    let ps;try{ps=await partite(giorno(Date.now()),giorno(Date.now()+30*864e5))}catch{return dire('ESPN non risponde: riprova, oppure scegli la giornata qui sotto.')}
+    const ora=Date.now();
+    for(const n of Object.keys(CAL).map(Number)){
+      if(X.g.some(g=>g.n===n))continue;
+      const l=CAL[n].split(',').map(m=>({m,e:ps.find(p=>p.m===m)})),su=l.filter(x=>x.e?.s==='pre');
+      if(su.length<6||Math.min(...su.map(x=>x.e.t))<=ora)continue;
+      l.sort((a,b)=>(a.e?.t??9e15)-(b.e?.t??9e15));const min=Math.min(...su.map(x=>x.e.t));
+      PRE={n,m:l.map(x=>x.m),k:l.map(x=>x.e?.t||0),incerta:su.some(x=>!x.e.u)||new Set(su.map(x=>x.e.t)).size===1};
+      F['n-n']=String(n);F['n-l-'+n]=loc(min);F['d-new']=true;return dire(`${n}ª giornata caricata: controlla e conferma`);
+    }
+    dire('Non c’è ancora una nuova giornata da caricare.')},
+  async salva(who){const g=G(),pre=`p-${g.n}-${who}`;if(chiusa(g))return dire('Schedine chiuse: il tempo è scaduto.');
+    const s=g.m.map((_,i)=>leggi(pre,i));const m=s.filter(z=>!z).length;if(m)return dire(m===1?'Manca un risultato.':`Mancano ${m} risultati.`);
+    if(await put(`${base()}/schedine/${g.n}_${who}`,{n:g.n,p:who,s})){pulisci(pre+'-');dire('Schedina salvata')}},
+  incolla(pre){const s=[...v('inc').matchAll(/(\d+)\s*[-–:]\s*(\d+)/g)];if(s.length!==10)return dire(`Ho trovato ${s.length} risultati, ne servono 10.`);s.forEach((m,i)=>{F[`${pre}-${i}-0`]=m[1];F[`${pre}-${i}-1`]=m[2]});delete F.inc;dire('Campi compilati: controlla e salva')},
+  async risultati(){const g=G(),pre='r-'+g.n,r=g.m.map((_,i)=>$(`${pre}-${i}-x`).checked?'x':leggi(pre,i)||'');if(await put(`${base()}/giornate/${g.n}`,{...nudo(g),r})){pulisci(pre+'-');dire('Risultati salvati')}},
+  async lock(){const g=G(),l=v('l-'+g.n);if(!l)return dire('Metti data e ora.');if(await put(`${base()}/giornate/${g.n}`,{...nudo(g),lock:+new Date(l)})){delete F['l-'+g.n];dire('Chiusura aggiornata')}},
+  async elimina(){const g=G();if(sure!=='g'+g.n){sure='g'+g.n;return}sure='';for(const s of X.s.filter(s=>s.n===g.n))if(!await put(`${base()}/schedine/${s.id}`,null))return;for(const p of X.p.filter(p=>p.id.startsWith(g.n+'_')))await put(`${base()}/pagati/${p.id}`,null);if(await put(`${base()}/giornate/${g.n}`,null))S.n=null},
+  async off(x){const t=T();await put(base(),{...nudo(t),pl:t.pl.map(p=>p.id===x?{...p,off:!p.off}:p)})},
+  async agg(){const t=T(),n=v('g-pl');if(!n)return dire('Scrivi il nome.');if(t.pl.some(p=>p.nome.toLowerCase()===n.toLowerCase()))return dire('C’è già un giocatore con questo nome.');if(await put(base(),{...nudo(t),...nuovoPl(t,n)}))delete F['g-pl']},
+  async regole(){const q=euro(v('g-q'));if(q===null)return dire('Quota non valida.');if(await put(base(),{...nudo(T()),q,min:+v('g-min')})){pulisci('g-');dire('Regole salvate')}},
+  async copia(){try{await navigator.clipboard.writeText(messaggio(G()));dire('Copiato: incollalo nella chat')}catch{dire('Il telefono non permette la copia qui.')}}
+};
+addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(!['elimina','azzera','uscita'].includes(b.dataset.a))sure='';b.disabled=true;try{await A[b.dataset.a](b.dataset.v)}finally{b.disabled=false;disegna()}});
+addEventListener('input',e=>{const t=e.target;if(!t.id||t.dataset.paga||'pin' in t.dataset||t.id.startsWith('sel-'))return;
+  if('sc' in t.dataset){t.value=t.value.replace(/\D/g,'');if(t.value){const a=[...document.querySelectorAll('[data-sc]')],n=a[a.indexOf(t)+1];if(n&&n.id.split('-')[0]===t.id.split('-')[0])setTimeout(()=>{n.focus();n.select()})}}
+  F[t.id]=t.type==='checkbox'?t.checked:t.value;if(t.id==='a-chi')t.blur()});
+addEventListener('change',async e=>{const t=e.target,x=t.value;
+  if(t.dataset.paga){const d=JSON.parse(t.dataset.paga);await put(`${base()}/pagati/${d.n}_${d.da}_${d.a}`,t.checked?{...d,il:Date.now()}:null)}
+  else if(t.id==='sel-me'){S.me=x;S.who=null}else if(t.id==="sel-n"){S.n=+x;scrollTo(0,0)}else if(t.id==='sel-who')S.who=x;else if(t.id!=='n-n')return;
+  t.blur();disegna()});
+addEventListener('toggle',e=>{if(/^d-/.test(e.target.id))F[e.target.id]=e.target.open},true);
+setInterval(()=>{const live=Object.values(LV).some(g=>Object.values(g).some(e=>e.s==='live'));if(Date.now()-letto>(live?6e4:3e5)){letto=Date.now();risultatiLive()}},15e3);
+addEventListener('visibilitychange',()=>{if(!document.hidden)letto=0});
+let era='';setInterval(()=>{if(!S.demo&&S.me)ascolta();const k=X.g.filter(chiusa).map(g=>g.n).join();if(k!==era){era=k;S.demo?agg():unisci()}},15e3);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installa=e;agg()});
+addEventListener('appinstalled',()=>{installa=null;agg()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- Avvio ----------
+async function avvia(){
+  disegna();const timer=setTimeout(()=>{if(!ready){late=true;disegna()}},1e4);
+  try{
+    const B='https://www.gstatic.com/firebasejs/12.15.0/firebase-',firebaseConfig=config;
+    if(!firebaseConfig)throw Error('config');
+    const [a,u,f]=await Promise.all([import(B+'app.js'),import(B+'auth.js'),import(B+'firestore.js')]);
+    const app=a.initializeApp(firebaseConfig);fb={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};
+  }catch{clearTimeout(timer);$('app').innerHTML='<div class="stack"><h2>Non riesco a collegarmi</h2><p>Controlla la connessione e riapri l’app.</p></div>';return}
+  let prima=true;
+  fb.onAuthStateChanged(fb.auth,u=>{
+    utente=u;
+    if(prima){prima=false;clearTimeout(timer);const q=new URLSearchParams(location.search).get('t')?.toLowerCase();
+      if(!S.demo)apriTorneo([q,chiE(u)?.tid,mem('torneo')].find(x=>/^[a-z0-9]{8}$/.test(x||''))||null)}
+    else if(!creando&&!S.demo)identifica();
+  });
+}
+avvia();
+if(location.hostname==='127.0.0.1')window.__t={calcola,CAL};
+}
+</script></body></html>
