@@ -255,7 +255,7 @@ function disegna(){
   $('nav').hidden=!dentro;
   $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Risultati'],['r','Gruppo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
   const fr=(a,l,d)=>`<button class="hb" data-a="${a}" aria-label="${l}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`,casetta=fr('home','Home','M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'),freccia=fr('torna','Indietro','M15 5l-7 7 7 7');
-  $('top').innerHTML=!fondo?'':fuori?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:casetta+(dentro&&S.tab!=='g'?freccia:'')+`<h1>${dentro?E(t.nome):S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':''}</h1>`;
+  $('top').innerHTML=!fondo?'':fuori?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:casetta+`<h1>${dentro?E(t.nome):S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':''}</h1>`;
   $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.nuovo==='t'?crea():S.nuovo?conCod():!S.tid?casa():!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:risultati,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
   scrollTo(0,y);conta();ticchetta();
 }
