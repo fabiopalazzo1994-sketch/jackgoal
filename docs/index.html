@@ -68,6 +68,7 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 .gio{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:4px;margin:2px 0 6px}.gio div{border-radius:10px;padding:5px 2px;text-align:center}.gio span{display:block;letter-spacing:-.02em;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gio b{font-weight:800;font-size:18px}.gio .hit span{color:var(--ink)}
 .tre{display:grid;grid-template-columns:1fr 62px 62px;gap:4px;align-items:center;text-align:center;padding:4px 10px;margin:0 -10px;border-radius:12px;font-size:15px}.tre>:first-child{text-align:left}.tre b{font-weight:800;font-size:18px}.tre .res{min-width:0;font-size:16px;padding:7px 4px;border-radius:9px}
 .st{display:grid;grid-template-columns:26px 26px 56px;gap:8px;text-align:center;font-weight:800;font-size:15px;white-space:nowrap}.li .st{flex:none}.st span{display:grid;justify-items:center;gap:3px;min-width:24px}.st svg,.esi{flex:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;font-size:13px;color:var(--mut)}.leg span{display:flex;align-items:center;gap:5px}.leg svg{width:16px;height:16px}
 .li strong{overflow-wrap:anywhere;line-height:1.2;display:block}
 .inv{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:3}
 .edp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.edp input{grid-column:1/-1}.edp+.edp{border-top:1px solid var(--line);padding-top:14px}.edp select{padding-inline:10px}
@@ -214,13 +215,15 @@ const val=(id,d='')=>E(F[id]??d);
 const nome=p=>T()?.pl.find(x=>x.id===p)?.nome||'?';
 const org=()=>T()?.org===S.me;
 const attivi=()=>T().pl.filter(p=>!p.off);
+// Quante quote ci sono in ogni montepremi: i giocatori previsti dal torneo, o di più se si iscrivono in più.
+const previsti=t=>t.np||5,quanti=()=>Math.max(previsti(T()),attivi().length);
 // Risultati: quelli salvati contano per primi, poi quelli finali arrivati da ESPN.
 let LV={},PRE=null,COR=null,letto=0;
-const eff=g=>({...g,r:g.m.map((_,i)=>g.r?.[i]||(LV[g.n]?.[i]?.s==='fine'?LV[g.n][i].r:''))}),GG=()=>X.g.map(g=>({...eff(g),tot:T()?.tot?.[g.n]??attivi().length}));
+const eff=g=>({...g,r:g.m.map((_,i)=>g.r?.[i]||(LV[g.n]?.[i]?.s==='fine'?LV[g.n][i].r:''))}),GG=()=>X.g.map(g=>({...eff(g),tot:T()?.tot?.[g.n]??quanti()}));
 // Alla chiusura si fissa quanti giocatori mettono la quota: chi entra dopo non cambia i montepremi passati.
 const fissate=new Set;
 function fissa(){const t=T();if(!t||!org())return;for(const g of X.g){const k=S.tid+g.n;if(!chiusa(g)||t.tot?.[g.n]||fissate.has(k))continue;fissate.add(k);
-  fb.updateDoc(fb.doc(fb.db,base()),{['tot.'+g.n]:attivi().length}).catch(()=>fissate.delete(k))}}
+  fb.updateDoc(fb.doc(fb.db,base()),{['tot.'+g.n]:quanti()}).catch(()=>fissate.delete(k))}}
 const giorno=d=>loc(d).slice(0,10),quandoB=d=>new Date(d).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 async function risultatiLive(avvisa){
   if(!S.me||document.hidden)return;
@@ -260,7 +263,7 @@ function conta(){const c=$('conta');if(!c)return;const v=[...document.querySelec
 const biglietto=(dentro,madre)=>`<span class="bw" style="display:block"><div class="big1"><div>${dentro}</div><div class="mad">${madre}</div></div></span>`;
 function crea(){return `<div class="stack">
 <div class="card stack"><label>Nome del torneo<input id="c-nome" maxlength="40" value="${val('c-nome')}"></label>
-<label>Quota a giornata, in euro<input id="c-q" inputmode="decimal" value="${val('c-q','5')}"></label></div>
+<label>Quanti giocatori siete<input id="c-np" inputmode="numeric" value="${val('c-np','5')}"></label><label>Quota a giornata, in euro<input id="c-q" inputmode="decimal" value="${val('c-q','5')}"></label></div>
 <button class="go big" data-a="crea">Crea torneo</button></div>`}
 let PW='',vedi=false;
 const nick=(id,l)=>`<label>${l}<input id="${id}" maxlength="20" autocomplete="username" autocapitalize="words" value="${val(id)}"></label>`;
@@ -336,12 +339,15 @@ function risultati(){
 }
 const esito=si=>`<svg class="esi" width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="${si?'Montepremi vinto':'Montepremi non vinto'}"><circle cx="13" cy="13" r="13" fill="${si?'#1f9d57':'#d63a2b'}"/><path d="${si?'M7 13.500l4 4 8-8.500':'M8.500 8.500l9 9M17.500 8.500l-9 9'}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ic=(l,d)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vio)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${l}">${d}</svg>`;
+const IC=[ic('Giornate vinte','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v5M8 20h8"/>'),
+  ic('Risultati esatti','<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="var(--vio)"/>'),
+  ic('Euro vinti','<circle cx="12" cy="12" r="9.500"/><path d="M15.500 8.500a4.500 4.500 0 1 0 0 7M6.800 11h6M6.800 13.500h5"/>')];
 // Per ogni giocatore: giornate vinte (anche in più d'uno), risultati esatti in tutto, montepremi vinti senza togliere le quote.
 function numeri(R,p){const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||0),0);
-  return `<div class="st"><span>${ic('Giornate vinte','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v5M8 20h8"/>')}${somma(x=>x.vincitori.includes(p))}</span><span>${ic('Risultati esatti','<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="var(--vio)"/>')}${somma(x=>x.hits[p])}</span><span>${ic('Euro vinti','<circle cx="12" cy="12" r="9.500"/><path d="M15.500 8.500a4.500 4.500 0 1 0 0 7M6.800 11h6M6.800 13.500h5"/>')}${eu(somma(x=>x.vinto[p]))}</span></div>`}
+  return `<div class="st"><span>${IC[0]}${somma(x=>x.vincitori.includes(p))}</span><span>${IC[1]}${somma(x=>x.hits[p])}</span><span>${IC[2]}${eu(somma(x=>x.vinto[p]))}</span></div>`}
 function gruppo(){
   const t=T(),o=org(),R=calcola(GG(),X.s);
-  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}</div>
+  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}</div></div>
 <div class="card stack"><div class="row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>
 <div class="card stack" style="gap:10px"><h3>Regole</h3><ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol></div>
 ${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}</div>`;
@@ -352,7 +358,7 @@ function gestione(){
   return `<div class="stack">${g?`<div class="card stack">${scelta(gs,g)}${formGiornata(g,chiusa(g))}</div>`:''}${formNuova(gs)}
 <div class="card stack"><h3>Prova</h3>${inProva()?`<p>I 4 cugini finti giocano da soli ogni giornata che apri. In Giornata tocca “Simula i risultati” per chiuderla subito.</p><button data-a="fineprova">Cancella la prova</button>`:`<p>Aggiunge 4 cugini finti, per provare l’app da solo.</p><button data-a="prova">Aggiungi 4 giocatori finti</button>`}</div>
 ${t.pl.some(p=>p.id!==t.org&&!finto(p))?`<div class="card stack"><h3>Giocatori</h3>${t.pl.filter(p=>p.id!==t.org&&!finto(p)).map(p=>`<div class="stack" style="gap:8px"><strong>${E(p.nome)}${p.off?' (ritirato)':''}</strong><div class="row">${p.id in t.acc?`<button data-a="azzera" data-v="${E(p.id)}">Azzera password</button>`:''}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></div></div>`).join('')}</div>`:''}
-<div class="card stack"><h3>Quota</h3><label>A giornata, in euro<input id="g-q" inputmode="decimal" value="${val('g-q',String(t.q/100).replace('.',','))}"></label><small class="mut">Vale per le giornate che apri da ora in poi.</small><button data-a="regole">Salva</button></div></div>`;
+<div class="card stack"><h3>Montepremi</h3><label>Giocatori<input id="g-np" inputmode="numeric" value="${val('g-np',String(previsti(t)))}"></label><label>Quota a giornata, in euro<input id="g-q" inputmode="decimal" value="${val('g-q',String(t.q/100).replace('.',','))}"></label><small class="mut">La nuova quota vale per le giornate che apri da ora in poi.</small><button data-a="regole">Salva</button></div></div>`;
 }
 function formGiornata(g,ch){
   const pre='r-'+g.n;
@@ -367,6 +373,7 @@ function formNuova(gs){
 const pulisci=p=>{for(const k in F)if(k.startsWith(p))delete F[k]};
 const erroreAccesso=e=>({'auth/email-already-in-use':'Questo nickname è già preso. Se è il tuo, torna indietro e tocca Accedi.','auth/invalid-credential':'Nickname o password sbagliati.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/too-many-requests':'Troppi tentativi: aspetta qualche minuto.','auth/network-request-failed':'Sei senza connessione.','auth/operation-not-allowed':'Accesso non ancora attivo su Firebase: manca un passaggio della pubblicazione.'}[e.code]||'Accesso non riuscito. Riprova.');
 const euro=s=>{const v=Math.round(parseFloat(String(s).replace(',','.'))*100);return v>=0?v:null};
+const persone=s=>/^\d+$/.test(s)&&+s>1&&+s<61?+s:null;
 const G=()=>X.g.find(g=>g.n===S.n),nudo=({id,...d})=>d;
 const v=i=>$(i)?.value.trim()||'';
 const leggi=(pre,i)=>{const a=v(`${pre}-${i}-0`),b=v(`${pre}-${i}-1`);return /^\d+$/.test(a)&&/^\d+$/.test(b)?`${+a}-${+b}`:null};
@@ -403,9 +410,9 @@ const A={
     try{const r=fb.doc(fb.db,'utenti/'+p),d=await fb.getDoc(r);await fb.updateDoc(r,{ver:d.data().ver+1,via:S.tid});dire(`Fatto. ${nome(p)} tocca “Registrati” e usa lo stesso nickname con una nuova password.`)}
     catch{dire('Non riesco ad azzerare la password. Riprova.')}},
   async crea(){
-    const nome=v('c-nome'),q=euro(v('c-q'));if(!nome||q===null)return dire('Servono il nome del torneo e la quota.');
+    const nome=v('c-nome'),q=euro(v('c-q')),np=persone(v('c-np'));if(!nome||q===null)return dire('Servono il nome del torneo e la quota.');if(!np)return dire('I giocatori devono essere da 2 a 60.');
     const id=cod(8),b=fb.writeBatch(fb.db);
-    b.set(fb.doc(fb.db,'tornei/'+id),{nome,q,min:1,org:ME.p,pl:[{id:ME.p,nome:ME.nome}],acc:{[ME.p]:true}});
+    b.set(fb.doc(fb.db,'tornei/'+id),{nome,q,np,min:1,org:ME.p,pl:[{id:ME.p,nome:ME.nome}],acc:{[ME.p]:true}});
     b.set(fb.doc(fb.db,`utenti/${ME.p}/tornei/${id}`),{nome,il:Date.now()});
     try{await b.commit()}catch{return dire('Torneo non creato. Controlla la connessione e riprova.')}
     pulisci('c-');S.nuovo=false;S.tab='r';apriTorneo(id)},
@@ -454,7 +461,7 @@ const A={
   async risultati(){const g=G(),pre='r-'+g.n,r=g.m.map((_,i)=>$(`${pre}-${i}-x`).checked?'x':leggi(pre,i)||'');if(await put(`${base()}/giornate/${g.n}`,{...nudo(g),r})){pulisci(pre+'-');dire('Risultati salvati')}},
   async elimina(){const g=G();if(!await chiedi(`Sei sicuro di voler eliminare la ${g.n}ª giornata con tutte le schedine?`))return;for(const s of X.s.filter(s=>s.n===g.n))if(!await put(`${base()}/schedine/${s.id}`,null))return;for(const p of X.p.filter(p=>p.id.startsWith(g.n+'_')))await put(`${base()}/pagati/${p.id}`,null);if(await put(`${base()}/giornate/${g.n}`,null)){S.n=null;const t=nudo(T());if(t.tot?.[g.n]){const tot={...t.tot};delete tot[g.n];await put(base(),{...t,tot})}fissate.delete(S.tid+g.n)}},
   async off(x){const t=T();const off=!t.pl.find(p=>p.id===x).off,fuori={...t.fuori};if(off)fuori[x]=true;else delete fuori[x];await put(base(),{...nudo(t),fuori,pl:t.pl.map(p=>p.id===x?{...p,off}:p)})},
-  async regole(){const q=euro(v('g-q'));if(q===null)return dire('Quota non valida.');if(await put(base(),{...nudo(T()),q,min:1})){pulisci('g-');dire('Quota salvata')}},
+  async regole(){const q=euro(v('g-q')),np=persone(v('g-np'));if(q===null)return dire('Quota non valida.');if(!np)return dire('I giocatori devono essere da 2 a 60.');if(await put(base(),{...nudo(T()),q,np,min:1})){pulisci('g-');dire('Montepremi salvato')}},
 
 };
 addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await A[b.dataset.a](b.dataset.v)}finally{b.disabled=false;disegna()}});
