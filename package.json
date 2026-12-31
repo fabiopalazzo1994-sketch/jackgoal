@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-dieci \"node --test test/regole.test.mjs\""
+    "test": "node --test test/centralina.test.mjs && firebase emulators:exec --only firestore --project demo-dieci \"node --test test/regole.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "*",

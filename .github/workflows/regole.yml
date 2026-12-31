@@ -2,7 +2,7 @@ name: Prova le regole
 on:
   workflow_dispatch:
   push:
-    paths: ['firestore.rules', 'test/**', 'package.json', '.github/workflows/regole.yml']
+    paths: ['firestore.rules', 'test/**', 'server/**', 'docs/gioco.js', 'package.json', '.github/workflows/regole.yml']
 permissions:
   contents: read
 jobs:

@@ -80,3 +80,12 @@ test('prova: finti giocatori, chiusura anticipata, risultati e pulizia',async()=
   const b=writeBatch(d);b.delete(doc(d,g+'/schedine/f-1'));b.delete(doc(d,g+'/giocate/f-1'));await si(b.commit());
   await si(deleteDoc(doc(d,g)));await si(updateDoc(doc(d,T),{pl}));
 });
+
+test('profilo: foto e notifiche',async()=>{
+  const u=da('uugo'),p=da('upia'),f='data:image/jpeg;base64,AAAA';
+  await si(setDoc(doc(u,'utenti/uugo/mio/foto'),{f}));await si(setDoc(doc(u,'utenti/uugo/mio/avvisi'),{nuova:true}));await si(getDocs(collection(u,'utenti/uugo/mio')));
+  await no(getDoc(doc(p,'utenti/uugo/mio/avvisi')));await no(getDocs(collection(p,'utenti/uugo/mio')));await no(setDoc(doc(p,'utenti/uugo/mio/foto'),{f}));
+  await si(setDoc(doc(u,T+'/foto/uugo'),{f}));await si(getDocs(collection(p,T+'/foto')));await no(setDoc(doc(p,T+'/foto/uugo'),{f}));await no(setDoc(doc(p,T+'/foto/upia'),{f:'https://x'}));
+  await no(getDocs(collection(da('uleo'),T+'/foto')));await si(deleteDoc(doc(u,T+'/foto/uugo')));
+  await si(setDoc(doc(u,'prove/uugo'),{il:1}));await no(setDoc(doc(p,'prove/uugo'),{il:1}));await no(getDoc(doc(u,'prove/uugo')));await no(getDoc(doc(u,'centralina/x')));
+});

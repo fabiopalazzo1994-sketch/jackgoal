@@ -1,0 +1,8 @@
+{
+  // Centralina delle notifiche di Jackgoal, su Cloudflare (piano gratuito). Gira ogni minuto.
+  "name": "jackgoal",
+  "main": "server/centralina.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "triggers": { "crons": ["* * * * *"] }
+}

@@ -59,6 +59,15 @@ service cloud.firestore {
       match /tornei/{t} {
         allow read, write: if entrato() && io() == p;
       }
+      // Foto del profilo e scelte delle notifiche: le vede e le cambia solo il proprietario.
+      match /mio/{x} {
+        allow read, write: if entrato() && io() == p && x in ['foto', 'avvisi'];
+      }
+    }
+
+    // Richiesta di una notifica di prova: la legge e la cancella la centralina.
+    match /prove/{p} {
+      allow create, update: if entrato() && io() == p && request.resource.data.keys().hasOnly(['il']);
     }
 
     match /tornei/{t} {
@@ -105,6 +114,15 @@ service cloud.firestore {
             && existsAfter(/databases/$(database)/documents/tornei/$(t)/giornate/$(n)/schedine/$(p));
           allow delete: if organizza(t) || (dentro(t) && io() == p && aperta(t, n));
         }
+      }
+      // La copia della foto che vedono gli altri giocatori del torneo.
+      match /foto/{p} {
+        allow read: if dentro(t);
+        allow create, update: if dentro(t) && io() == p
+          && request.resource.data.keys().hasOnly(['f'])
+          && request.resource.data.f is string && request.resource.data.f.size() < 80000
+          && request.resource.data.f.matches('data:image/jpeg;base64,.*');
+        allow delete: if dentro(t) && io() == p;
       }
       // Solo chi riceve i soldi può mettere o togliere il segno.
       match /pagati/{id} {

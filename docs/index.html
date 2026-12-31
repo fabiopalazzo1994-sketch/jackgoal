@@ -3,7 +3,6 @@
 <title>Jackgoal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="jackgoal.webmanifest">
-<script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('[rel=manifest]').remove()</script>
 <meta name="description" content="Torneo privato sui risultati esatti della Serie A"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#ebe5ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jackgoal">
 <link rel="icon" href="jackgoal-icona-192.png"><link rel="apple-touch-icon" href="jackgoal-icona-180.png">
@@ -77,6 +76,10 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 .hit{background:var(--ok)}
 .pl{display:grid;grid-template-columns:1fr auto;padding:6px 10px;margin:0 -10px;border-radius:9px;font-size:15px}.pl b{font-weight:800}
 .li{display:flex;align-items:center;gap:12px;padding:10px 0}.li+.li{border-top:1px solid var(--line)}.li>div{flex:1}.li:first-child{padding-top:0}.li:last-child{padding-bottom:0}
+.av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.av.xl{width:112px;height:112px;font-size:48px;margin:auto}.io{width:48px;padding:0;background:none!important;flex:none}.io .av{width:44px;height:44px}
+.voci{padding:4px 16px}.voci button{width:100%;background:none!important;display:flex;align-items:center;gap:14px;padding:14px 0;border-radius:0;text-align:left;min-height:58px}.voci button+button{border-top:1px solid var(--line)}.voci button span{flex:1}
+.sw2{display:flex;align-items:center;gap:14px;justify-content:space-between;font-weight:700;cursor:pointer}.sw2 small{display:block;font-weight:500;color:var(--mut)}.sw2 input{appearance:none;flex:none;width:52px;height:32px;min-height:0;padding:0;border-radius:16px;background:#cdc4ea;position:relative;transition:background .15s;cursor:pointer}.sw2 input::after{content:'';position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.sw2 input:checked{background:var(--vio)}.sw2 input:checked::after{transform:translateX(20px)}
+.ore{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ore button{padding:8px 4px;font-size:15px}.ore button[aria-pressed=true]{background:var(--vio)!important;color:#fff}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
 .pos{width:20px;font-weight:800;font-size:18px;text-align:center;color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -92,45 +95,21 @@ ul,ol{margin:0;padding-left:20px;display:grid;gap:6px}
 <div id="msg" role="status" hidden></div>
 <script type="module">
 import {partite} from './espn.js';
+import {calcola,isScore,eu} from './gioco.js';
 import config from './config.js';
 {
 // Calendario Serie A 2026/27, giornate 17-38. Scadenza = primo fischio d'inizio, dove l'orario è già ufficiale.
 const CAL={17:"Cagliari-Genoa,Fiorentina-Lazio,Torino-Venezia,Roma-Frosinone,Monza-Milan,Inter-Sassuolo,Como-Lecce,Udinese-Atalanta,Parma-Napoli,Bologna-Juventus",18:"Genoa-Monza,Venezia-Roma,Milan-Fiorentina,Juventus-Torino,Frosinone-Bologna,Lecce-Parma,Atalanta-Como,Lazio-Inter,Sassuolo-Udinese,Napoli-Cagliari",19:"Monza-Frosinone,Roma-Milan,Bologna-Genoa,Como-Lazio,Fiorentina-Lecce,Parma-Venezia,Torino-Atalanta,Inter-Juventus,Cagliari-Sassuolo,Udinese-Napoli",20:"Parma-Inter,Atalanta-Roma,Cagliari-Como,Lazio-Bologna,Napoli-Fiorentina,Lecce-Udinese,Sassuolo-Monza,Milan-Torino,Juventus-Genoa,Venezia-Frosinone",21:"Bologna-Atalanta,Fiorentina-Sassuolo,Lecce-Torino,Inter-Venezia,Roma-Udinese,Genoa-Parma,Como-Napoli,Frosinone-Milan,Juventus-Cagliari,Monza-Lazio",22:"Atalanta-Fiorentina,Cagliari-Parma,Genoa-Lecce,Lazio-Venezia,Milan-Juventus,Monza-Roma,Napoli-Inter,Sassuolo-Como,Torino-Frosinone,Udinese-Bologna",23:"Atalanta-Lazio,Bologna-Milan,Como-Monza,Fiorentina-Udinese,Inter-Cagliari,Juventus-Sassuolo,Lecce-Napoli,Parma-Frosinone,Roma-Torino,Venezia-Genoa",24:"Bologna-Como,Cagliari-Lazio,Frosinone-Fiorentina,Genoa-Atalanta,Inter-Milan,Monza-Lecce,Napoli-Juventus,Roma-Parma,Torino-Sassuolo,Udinese-Venezia",25:"Atalanta-Monza,Como-Torino,Fiorentina-Inter,Juventus-Bologna,Lazio-Napoli,Lecce-Frosinone,Milan-Genoa,Sassuolo-Roma,Udinese-Parma,Venezia-Cagliari",26:"Bologna-Lecce,Cagliari-Udinese,Como-Milan,Frosinone-Napoli,Genoa-Lazio,Inter-Atalanta,Monza-Juventus,Parma-Sassuolo,Roma-Venezia,Torino-Fiorentina",27:"Atalanta-Torino,Fiorentina-Venezia,Juventus-Roma,Lazio-Frosinone,Lecce-Como,Milan-Cagliari,Monza-Genoa,Napoli-Parma,Sassuolo-Bologna,Udinese-Inter",28:"Bologna-Napoli,Cagliari-Fiorentina,Como-Udinese,Frosinone-Monza,Genoa-Roma,Lazio-Juventus,Milan-Sassuolo,Parma-Lecce,Torino-Inter,Venezia-Atalanta",29:"Atalanta-Milan,Fiorentina-Genoa,Inter-Frosinone,Juventus-Como,Monza-Bologna,Napoli-Venezia,Parma-Lazio,Roma-Lecce,Sassuolo-Cagliari,Udinese-Torino",30:"Cagliari-Napoli,Como-Fiorentina,Frosinone-Udinese,Genoa-Inter,Lecce-Lazio,Milan-Monza,Roma-Bologna,Sassuolo-Atalanta,Torino-Juventus,Venezia-Parma",31:"Bologna-Venezia,Cagliari-Atalanta,Fiorentina-Milan,Frosinone-Genoa,Inter-Roma,Juventus-Lecce,Lazio-Torino,Napoli-Sassuolo,Parma-Como,Udinese-Monza",32:"Atalanta-Udinese,Bologna-Cagliari,Como-Frosinone,Fiorentina-Parma,Milan-Napoli,Monza-Inter,Roma-Lazio,Sassuolo-Lecce,Torino-Genoa,Venezia-Juventus",33:"Cagliari-Monza,Frosinone-Roma,Genoa-Sassuolo,Inter-Bologna,Juventus-Fiorentina,Lazio-Como,Lecce-Milan,Napoli-Udinese,Parma-Atalanta,Venezia-Torino",34:"Atalanta-Juventus,Bologna-Fiorentina,Como-Inter,Lecce-Cagliari,Milan-Lazio,Monza-Venezia,Roma-Napoli,Sassuolo-Frosinone,Torino-Parma,Udinese-Genoa",35:"Fiorentina-Roma,Frosinone-Atalanta,Genoa-Cagliari,Inter-Lecce,Lazio-Sassuolo,Napoli-Monza,Parma-Milan,Torino-Bologna,Udinese-Juventus,Venezia-Como",36:"Bologna-Frosinone,Cagliari-Torino,Como-Atalanta,Juventus-Inter,Lazio-Udinese,Lecce-Fiorentina,Milan-Roma,Monza-Parma,Napoli-Genoa,Sassuolo-Venezia",37:"Atalanta-Lecce,Fiorentina-Monza,Frosinone-Cagliari,Genoa-Bologna,Inter-Lazio,Parma-Juventus,Roma-Como,Torino-Napoli,Udinese-Sassuolo,Venezia-Milan",38:"Bologna-Parma,Cagliari-Roma,Como-Genoa,Juventus-Frosinone,Lazio-Fiorentina,Lecce-Venezia,Milan-Udinese,Monza-Torino,Napoli-Atalanta,Sassuolo-Inter"};
 const KO={17:"2027-01-02T12:30+01:00",18:"2027-01-05T18:30+01:00",19:"2027-01-09T15:00+01:00",20:"2027-01-15T18:30+01:00",21:"2027-01-22T20:45+01:00"};
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const eu=c=>(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+
 const loc=d=>{const x=new Date(d);if(isNaN(x))return'';return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
-const isScore=s=>/^\d+-\d+$/.test(s||'');
+
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 
 // S = dove sono nell'app, F = quello che è scritto nei campi, X = i dati del torneo
-let S={tab:'g',tid:null,n:null,view:'m',me:null,mod:null,cor:null,nuovo:false,pag:''},F={},X={t:[],g:[],s:[],p:[]};
+let S={tab:'g',tid:null,n:null,view:'m',me:null,mod:null,cor:null,nuovo:false,pag:'',pro:'',scelta:false},F={},X={t:[],g:[],s:[],p:[],f:{}};
 let fb=null,ready=false,late=false,stale=false,creando=false,installa=null;
-
-// ---------- Regole del gioco ----------
-const ULTIMA=38,segno=x=>{const [a,b]=x.split('-');return Math.sign(a-b)};
-function calcola(rounds,schedine){
-  let pot=0,fermo=false;const out={};
-  for(const g of [...rounds].sort((a,b)=>a.n-b.n)){
-    const ps=schedine.filter(s=>s.n===g.n),hits={};
-    for(const s of ps)hits[s.p]=s.s.filter((x,i)=>isScore(g.r?.[i])&&x===g.r[i]).length;
-    const finita=g.m.every((_,i)=>g.r?.[i]),riporto=fermo?0:pot,o=out[g.n]={hits,finita,riporto,vincitori:[],vinto:{},ps};
-    o.pot=riporto+g.q*Math.max(g.tot||0,ps.length);
-    if(!finita)fermo=true;
-    if(fermo){o.stato=finita?'attesa':'aperta';continue}
-    pot=o.pot;
-    const max=Math.max(0,...Object.values(hits));
-    if(!ps.length||(max<g.min&&g.n!==ULTIMA)){o.stato='rinviata';continue}
-    o.stato='vinta';let punti=hits;
-    if(max<g.min){ // ultima giornata senza vincitore: contano i segni 1X2
-      punti=o.segni=Object.fromEntries(ps.map(s=>[s.p,s.s.filter((x,i)=>isScore(g.r[i])&&isScore(x)&&segno(x)===segno(g.r[i])).length]))}
-    const top=Math.max(...Object.values(punti));o.vincitori=ps.filter(s=>punti[s.p]===top).map(s=>s.p).sort();
-    const k=o.vincitori.length,parte=Math.floor(pot/k);let resto=pot-parte*k;o.parte=parte;
-    for(const p of o.vincitori)o.vinto[p]=parte+(resto-->0?1:0);
-    pot=0;
-  }
-  return out;
-}
 
 // ---------- Salvataggio ----------
 const T=()=>X.t.find(t=>t.id===S.tid),base=()=>'tornei/'+S.tid;
@@ -155,21 +134,22 @@ const cod=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjk
 const mail=(p,ver)=>`${p}.${ver}@jackgoal.example.com`;
 const chiE=u=>{const m=/^([^.]+)\.(\d+)@jackgoal\.example\.com$/.exec(u?.email||'');return m&&{p:m[1],ver:+m[2]}};
 // ME = chi è entrato, miei = i suoi tornei
-let ME=null,miei=[],stopU=[];
+let ME=null,miei=null,MIO=null,stopU=[];
 function utenteCambiato(u){
-  stopU.forEach(f=>f());stopU=[];miei=[];ME=chiE(u);
+  stopU.forEach(f=>f());stopU=[];miei=MIO=null;ME=chiE(u);
   if(ME){const p=ME.p;stopU.push(
     fb.onSnapshot(fb.doc(fb.db,'utenti/'+p),d=>{
       if(ME?.p!==p)return;
       if(!d.exists()){if(!creando)fb.setDoc(fb.doc(fb.db,'utenti/'+p),{nome:p.slice(1),ver:ME.ver}).catch(()=>{});return}
       if(d.data().ver!==ME.ver){fb.signOut(fb.auth);return dire('La tua password è stata azzerata: registrati di nuovo con lo stesso nickname.')}
       ME={...ME,nome:d.data().nome};agg()},()=>dire('Non riesco a leggere il tuo profilo. Riapri l’app.')),
-    fb.onSnapshot(fb.collection(fb.db,`utenti/${p}/tornei`),q=>{if(ME?.p===p){miei=righe(q).sort((a,b)=>b.il-a.il);agg()}},()=>{}))}
+    fb.onSnapshot(fb.collection(fb.db,`utenti/${p}/tornei`),q=>{if(ME?.p===p){miei=righe(q).sort((a,b)=>b.il-a.il);agg()}},()=>{miei??=[];agg()}),
+    fb.onSnapshot(fb.collection(fb.db,`utenti/${p}/mio`),q=>{if(ME?.p!==p)return;MIO=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));allinea();rinnova();agg()},()=>{}))}
   identifica();
 }
 let stopT=null,stopG=[],giri={};
 const stopGiro=n=>{for(const k of ['a','b','c'])giri[n]?.[k]?.();delete giri[n]};
-function stopDati(){stopG.forEach(f=>f());stopG=[];Object.keys(giri).forEach(stopGiro);X.g=[];X.s=[];X.p=[]}
+function stopDati(){stopG.forEach(f=>f());stopG=[];Object.keys(giri).forEach(stopGiro);X.g=[];X.s=[];X.p=[];X.f={}}
 function apriTorneo(id){
   stopT?.();stopT=null;stopDati();S.tid=id;S.n=S.mod=S.cor=S.me=null;X.t=[];ready=!id;
   if(!id)return disegna();
@@ -185,8 +165,12 @@ function segui(){
   const {db,collection,onSnapshot}=fb,no=()=>dire('Collegamento perso. Chiudi e riapri l’app.');
   X.carico=true;
   stopG.push(onSnapshot(collection(db,base()+'/giornate'),q=>{X.carico=false;X.g=righe(q);ascolta();unisci();if(!letto){letto=Date.now();risultatiLive()}},no),
-    onSnapshot(collection(db,base()+'/pagati'),q=>{X.p=righe(q);agg()},no));
+    onSnapshot(collection(db,base()+'/pagati'),q=>{X.p=righe(q);agg()},no),
+    onSnapshot(collection(db,base()+'/foto'),q=>{X.f=Object.fromEntries(q.docs.map(d=>[d.id,d.data().f]));X.fok=S.tid;allinea();agg()},()=>{}));
 }
+// La foto scelta nel profilo viene copiata nel torneo aperto, dove la vedono solo gli altri giocatori.
+function allinea(){if(!MIO||!S.me||X.fok!==S.tid)return;const f=MIO.foto?.f,r=fb.doc(fb.db,`${base()}/foto/${S.me}`);if((f||'')===(X.f[S.me]||''))return;
+  (f?fb.setDoc(r,{f}):fb.deleteDoc(r)).catch(()=>{})}
 // Prima della chiusura il server lascia leggere solo la propria schedina; dopo, tutte.
 function ascolta(){
   const {db,collection,doc,onSnapshot}=fb;
@@ -242,21 +226,25 @@ const opt=(v,t,s)=>`<option value="${E(v)}"${String(v)===String(s)?' selected':'
 const campi=(pre,i,s)=>{const v=(isScore(s)?s:'-').split('-'),c=(k,l)=>`<input id="${pre}-${i}-${k}" data-sc inputmode="numeric" maxlength="2" aria-label="${l}" value="${val(`${pre}-${i}-${k}`,v[k])}">`;return `<span class="sc">${c(0,'Gol casa')}<i>-</i>${c(1,'Gol ospiti')}</span>`};
 const MAGLIE={Atalanta:'#1f7ac4,#15171c',Bologna:'#c01830,#1c3573',Cagliari:'#c01830,#17305c',Como:'#1c62c4,#1c62c4',Fiorentina:'#7a3fb0,#7a3fb0',Frosinone:'#ffd91f,#1c62b0',Genoa:'#c01830,#17305c',Inter:'#1767cf,#15171c',Juventus:'#ffffff,#15171c',Lazio:'#93d4f8,#93d4f8',Lecce:'#ffd21f,#d6202f',Milan:'#dc1a30,#15171c',Monza:'#e8233a,#ffffff',Napoli:'#1f9fe6,#1f9fe6',Parma:'#ffd21f,#2450a8',Roma:'#9c2336,#f3b93c',Sassuolo:'#12a05c,#15171c',Torino:'#95263a,#95263a',Udinese:'#15171c,#ffffff',Venezia:'#f58220,#0f6b47'};
 const team=n=>{const [a,b]=(MAGLIE[n]||'#888,#555').split(',');return `<span class="tm"><i class="sw"><i class="sh" style="background:linear-gradient(90deg,${a} 50%,${b} 50%)"></i></i><span>${E(n)}</span></span>`};
-const COL=['#ffc9d8','#bfe3ff','#ffd9b0','#d9ccff','#bdf0d2','#ffe38a'];
-const avatar=(n,id)=>`<span class="av" style="background:${COL[[...String(id)].reduce((a,c)=>a+c.charCodeAt(0),0)%6]}">${E(n[0].toUpperCase())}</span>`;
+const COL=['#ffb3c7','#9ed8ff','#ffcf8a','#c9b6ff','#9fe8bd','#ffe766','#ff9f8a','#8fe3e0','#e9b8f5','#cfe07a','#b9c3d9','#e5bf9b'];
+const colore=id=>{const k=T()?.pl.findIndex(p=>p.id===id)??-1,i=k<0?0:k;return COL[i]||`hsl(${i*137.5%360} 75% 78%)`};
+const avatar=(n,id,cl='')=>{const f=id===ME?.p&&MIO?MIO.foto?.f:X.f[id];return `<span class="av ${cl}" style="background:${colore(id)}">${f?`<img src="${E(f)}" alt="">`:E((n||'?')[0].toUpperCase())}</span>`};
 const PALLA='<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#2a2150" stroke-width="3"/><path d="M30 19l10.5 7.6-4 12.300h-13l-4-12.300z" fill="#2a2150"/><path d="M30 19V5M40.500 26.600l13-5M36.500 38.900l8.500 11M23.500 38.900l-8.500 11M19.500 26.600l-13-5" stroke="#2a2150" stroke-width="3"/><path d="M22 4.500q8-3 16 0l-8 5zM55.500 21q2.500 8 0 16l-6-7zM4.500 21q-2.500 8 0 16l6-7z" fill="#2a2150"/></svg>';
 const ICO={g:'<path d="M3 8a2 2 0 0 0 0-3V4h18v4a3 3 0 0 0 0 6v6H3v-6a3 3 0 0 0 0-6zM9 9h6M9 13h6"/>',c:'<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3q0 5 4 5M17 6h4q0 5-4 5M12 15v4M8 20h8"/>',s:'<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500a4.500 4.500 0 1 0 0 7M7 11h6M7 13.500h5"/>',r:'<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500a6 6 0 0 1 3.500 5.500"/>'};
 const ico=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 const sq=m=>m.split('-').map(E);
 
+let ignora=false;
 function disegna(){
-  stale=false;const t=T(),y=scrollY,dentro=!!(t&&S.me&&ME?.nome&&!S.nuovo),fuori=!ready||!ME,home=!fuori&&!S.tid&&!S.nuovo,fondo=fuori?!!S.pag:!home;
-  if(ready&&fondo&&!history.state?.d)history.pushState({d:1},'');
+  // Chi è già dentro va dritto al suo torneo; la scelta iniziale si vede solo dopo l'accesso o se non ha tornei.
+  if(ready&&ME?.nome&&!S.tid&&!S.nuovo&&!S.pro&&!S.scelta&&miei?.length)return apriTorneo(miei[0].id);
+  stale=false;const t=T(),y=scrollY,dentro=!!(t&&S.me&&ME?.nome&&!S.nuovo),fuori=!ready||!ME,sotto=!fuori&&!!(S.pro||S.nuovo||(S.tid&&t!==undefined&&!S.me)||(S.tid&&!t)),passo=fuori?!!S.pag:sotto||(dentro&&S.tab!=='g');
+  if(ready){if(passo&&!history.state?.d)history.pushState({d:1},'');else if(!passo&&history.state?.d&&!ignora){ignora=true;history.back()}}
   $('nav').hidden=!dentro;
-  $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Risultati'],['r','Gruppo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
-  const fr=(a,l,d)=>`<button class="hb" data-a="${a}" aria-label="${l}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`,casetta=fr('home','Home','M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'),freccia=fr('torna','Indietro','M15 5l-7 7 7 7');
-  $('top').innerHTML=!fondo?'':fuori?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:casetta+`<h1>${dentro?E(t.nome):S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':''}</h1>`;
-  $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.nuovo==='t'?crea():S.nuovo?conCod():!S.tid?casa():!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:risultati,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
+  $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Risultati'],['r','Torneo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${!S.pro&&(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
+  const freccia=`<button class="hb" data-a="torna" aria-label="Indietro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+  $('top').innerHTML=fuori?S.pag?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:'':!ME.nome?'':(sotto?freccia:'')+`<h1>${S.pro?{p:'Profilo',m:'Modifica profilo',n:'Notifiche'}[S.pro]:S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':dentro?E(t.nome):S.tid?'':'Ciao '+E(ME.nome)}</h1>${S.pro?'':`<button class="io" data-a="pro" data-v="p" aria-label="Profilo">${avatar(ME.nome,ME.p)}</button>`}`;
+  $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.pro?{p:profilo,m:modProfilo,n:notifiche}[S.pro]():S.nuovo==='t'?crea():S.nuovo?conCod():!S.tid?miei?casa():'<p>Un attimo…</p>':!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:risultati,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
   scrollTo(0,y);conta();ticchetta();
 }
 function conta(){const c=$('conta');if(!c)return;const v=[...document.querySelectorAll('.mt')].filter(m=>[...m.querySelectorAll('input[data-sc]')].every(i=>i.value)).length;c.textContent=v<10?` ${v}/10`:''}
@@ -275,16 +263,34 @@ function ingresso(){
   if(!S.pag)return `<div class="stack" style="padding-top:5vh;gap:18px"><img src="logo.svg" alt="" width="104" height="104" style="border-radius:24px;margin:0 auto -6px;box-shadow:0 4px 0 var(--gia2)"><h1 style="font-size:clamp(50px,16vw,76px);text-align:center;letter-spacing:-.04em">Jackgoal</h1><div style="transform:rotate(-4deg);margin:14px 10px 30px">${biglietto('<p>Montepremi</p><p class="num">€€€</p><p>10 risultati esatti</p>',`<i style="width:60px">${PALLA}</i>`)}</div>${inv}<button class="go big" data-a="pag" data-v="reg">Registrati</button><button class="big" data-a="pag" data-v="log">Accedi</button></div>`;
   const r=S.pag==='reg';
   return `<div class="stack">${inv}<div class="card stack">${nick('a-nick','Nickname')}${pin('Password','pin1',r)}${r?'':'<small class="mut">Dimenticata? La azzera l’organizzatore.</small>'}</div><button class="go big" data-a="${r?'registra':'accedi'}">${r?'Registrati':'Accedi'}</button></div>`}
-function casa(){return `<div class="stack"><h2 style="padding:6px 0">Ciao ${E(ME.nome)}</h2>
-${miei.length?`<div class="stack casa">${miei.map(t=>`<button class="bt" data-a="vai" data-v="${E(t.id)}"><img src="logo.svg" alt="" width="132" height="132"><strong>${E(t.nome)}</strong></button>`).join('')}</div>`:''}
+function casa(){return `<div class="stack">${miei.length?`<div class="stack casa">${miei.map(t=>`<button class="bt" data-a="vai" data-v="${E(t.id)}"><img src="logo.svg" alt="" width="132" height="132"><strong>${E(t.nome)}</strong></button>`).join('')}</div>`:''}
 <div class="pic"${miei.length?'':' style="margin-top:0"'}><button data-a="nuovo">Nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div>
-${telefono()}<button class="txt" data-a="uscita">Esci</button></div>`}
+${telefono()}</div>`}
+// ---------- Profilo ----------
+const chev='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+function profilo(){return `<div class="stack"><div style="text-align:center;padding:8px 0">${avatar(ME.nome,ME.p,'xl')}<h2 style="margin-top:12px">${E(ME.nome)}</h2></div>
+<div class="card voci"><button data-a="pro" data-v="m"><span>Modifica profilo</span>${chev}</button><button data-a="pro" data-v="n"><span>Notifiche</span>${chev}</button><button data-a="uscita"><span>Esci</span></button></div>${telefono()}</div>`}
+function modProfilo(){const f=MIO?.foto?.f;return `<div class="stack"><div style="text-align:center;padding:8px 0">${avatar(ME.nome,ME.p,'xl')}<h2 style="margin-top:12px">${E(ME.nome)}</h2></div>
+<button class="go big" data-a="scegliFoto">${f?'Cambia':'Aggiungi'} immagine del profilo</button>${f?'<button class="big" data-a="viaFoto">Rimuovi immagine del profilo</button>':''}</div>`}
+const ORE=[1,3,6,12,24,48],AVV={nuova:false,promemoria:false,ore:[3],esatto:false,finale:false},avv=()=>({...AVV,...MIO?.avvisi}),disp=()=>{let d=mem('disp');if(!d){d=cod(10);mem('disp',d)}return d};
+const puoNotif=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+function notifiche(){
+  if(!puoNotif())return `<div class="card">${IOS&&!inApp()?'Su iPhone le notifiche funzionano solo con l’app nella schermata Home. Apri questa pagina con Safari, tocca Condividi e poi “Aggiungi alla schermata Home”.':'Questo telefono non riceve notifiche dalle app web.'}</div>`;
+  const a=avv(),qui=Notification.permission==='granted'&&a.disp?.[disp()],acceso=a.nuova||a.promemoria||a.esatto||a.finale,
+    sw=(k,l,d)=>`<label class="sw2"><span>${l}<small>${d}</small></span><input type="checkbox" role="switch" id="sw-${k}" data-avv="${k}"${a[k]?' checked':''}></label>`;
+  return `<div class="stack">${Notification.permission==='denied'?'<div class="card"><strong>Le notifiche sono bloccate su questo telefono.</strong><p>Apri le impostazioni del telefono, cerca Jackgoal (o Chrome) tra le app, tocca Notifiche e attivale.</p></div>':acceso&&!qui?'<button class="go big" data-a="attiva">Attiva su questo telefono</button>':''}
+<div class="card">${sw('nuova','Nuova giornata','Quando si può giocare')}</div>
+<div class="card stack">${sw('promemoria','Promemoria','Se non hai ancora giocato la schedina')}${a.promemoria?`<p class="mut">Quanto prima della chiusura. Puoi sceglierne più di uno.</p><div class="ore">${ORE.map(o=>`<button data-a="ora" data-v="${o}" aria-pressed="${a.ore.includes(o)}">${o===1?'1 ora':o+' ore'}</button>`).join('')}</div>`:''}</div>
+<div class="card">${sw('esatto','Risultato esatto','Quando ne indovini uno, appena finisce la partita')}</div>
+<div class="card">${sw('finale','Chi ha vinto','A fine giornata')}</div>
+${qui&&acceso?'<button data-a="provaNotifica">Invia una notifica di prova</button>':''}</div>`}
 function conCod(){return `<div class="stack"><div class="card"><input id="e-cod" aria-label="Codice torneo" placeholder="Codice torneo" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></div><button class="go big" data-a="codice">Entra</button></div>`}
 function perso(){return '<div class="stack"><h2>Torneo non trovato</h2><p>Controlla il codice con chi ti ha invitato.</p></div>'}
 function invitato(){const t=T();return ME.p in t.acc?`<div class="stack"><h2>${E(t.nome)}</h2><p>L’organizzatore ti ha ritirato da questo torneo.</p></div>`
   :`<div class="stack"><div class="card" style="text-align:center;padding:30px 16px"><h2>${E(t.nome)}</h2><p>${eu(t.q)} a schedina</p></div><button class="go big" data-a="partecipa">Entra nel torneo</button></div>`}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-function telefono(){if(inApp())return'';if(installa)return '<button class="big" data-a="installa">Installa l’app</button>';const ios=!document.querySelector('[rel=manifest]');
+function telefono(){if(inApp())return'';if(installa)return '<button class="big" data-a="installa">Installa l’app</button>';const ios=IOS;
   return `<details class="card"><summary>Metti l’app sul telefono</summary><ol style="padding-top:12px">${ios?'<li>Apri questa pagina con Safari.</li><li>Tocca Condividi, il quadrato con la freccia in su.</li><li>Tocca “Aggiungi alla schermata Home”.</li>':'<li>Apri questa pagina con Chrome.</li><li>Tocca i tre puntini in alto a destra.</li><li>Tocca “Aggiungi a schermata Home”.</li>'}</ol></details>`}
 const invito=()=>`Ti aspetto nel torneo "${T().nome}" sui risultati esatti di Serie A.\nApri il link, registrati con un nickname e giochi:\n${location.origin}${location.pathname}?t=${S.tid}`;
 
@@ -347,10 +353,12 @@ function numeri(R,p){const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||
   return `<div class="st"><span>${IC[0]}${somma(x=>x.vincitori.includes(p))}</span><span>${IC[1]}${somma(x=>x.hits[p])}</span><span>${IC[2]}${eu(somma(x=>x.vinto[p]))}</span></div>`}
 function gruppo(){
   const t=T(),o=org(),R=calcola(GG(),X.s);
-  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> gli euro vinti sono il totale, senza togliere le quote versate.</p></div></div>
+  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> Gli importi delle vincite sono indicati al lordo delle quote versate.</p></div></div>
 <div class="card stack"><div class="row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>
 <div class="card stack" style="gap:10px"><h3>Regole</h3><ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol></div>
-${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}</div>`;
+${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}
+${(miei||[]).length>1?`<div class="card voci">${miei.filter(m=>m.id!==t.id).map(m=>`<button data-a="vai" data-v="${E(m.id)}"><span>${E(m.nome)}</span>${chev}</button>`).join('')}</div>`:''}
+<div class="pic" style="margin-top:20px"><button data-a="nuovo">Nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div></div>`;
 }
 // Solo per l'organizzatore: risultati a mano, chiusura, giornate, giocatori, quota.
 function gestione(){
@@ -369,6 +377,27 @@ function formNuova(gs){
   const lib=Object.keys(CAL).map(Number).filter(n=>!gs.some(g=>g.n===n));if(!lib.length)return'';
   return `<div class="card stack"><h3>Apri una giornata</h3><button data-a="carica">Carica la prossima giornata</button><label>Oppure sceglila<select id="n-n">${opt('','Scegli',PRE?PRE.n:'')}${lib.map(k=>opt(k,k+'ª giornata',PRE?.n)).join('')}</select></label></div>${PRE?nuovaCard():''}`;
 }
+// ---------- Foto e notifiche ----------
+async function mio(k,d){const r=fb.doc(fb.db,`utenti/${ME.p}/mio/${k}`);if(!navigator.onLine){dire('Sei senza connessione: non ho salvato.');return false}
+  try{await (d?fb.setDoc(r,d):fb.deleteDoc(r));return true}catch{dire('Non riesco a salvare. Riprova.');return false}}
+// Ritaglia al centro e riduce: pochi kB, così sta nel database gratuito.
+async function salvaFoto(file){
+  try{const b=await createImageBitmap(file),l=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=240;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(b,(b.width-l)/2,(b.height-l)/2,l,l,0,0,240,240);
+    if(await mio('foto',{f:c.toDataURL('image/jpeg',.82)}))dire('Immagine salvata')}
+  catch{dire('Non riesco ad aprire questa immagine: provane un’altra.')}disegna()}
+let FM=null;
+async function gettone(){FM??=await import('https://www.gstatic.com/firebasejs/12.15.0/firebase-messaging.js');
+  return FM.getToken(FM.getMessaging(fb.app),{serviceWorkerRegistration:await navigator.serviceWorker.ready})}
+async function registraTelefono(cambia={}){
+  if(await Notification.requestPermission()!=='granted'){dire('Senza il permesso le notifiche non possono arrivare.');return false}
+  try{const g=await gettone(),a=avv();return await mio('avvisi',{...a,...cambia,disp:{...a.disp,[disp()]:g}})}
+  catch{dire('Questo telefono non riesce ad attivare le notifiche. Riprova.');return false}}
+// All'apertura si controlla che l'indirizzo di questo telefono sia ancora quello giusto.
+let rinnovato=null;
+async function rinnova(){const a=MIO?.avvisi,d=disp();if(!a?.disp?.[d]||rinnovato===ME.p||!puoNotif()||Notification.permission!=='granted')return;rinnovato=ME.p;
+  try{const g=await gettone();if(g!==MIO?.avvisi?.disp?.[d])await mio('avvisi',{...avv(),disp:{...MIO.avvisi.disp,[d]:g}})}catch{}}
+async function staccaTelefono(){const a=MIO?.avvisi;rinnovato=null;if(!a?.disp?.[disp()])return;const x={...a.disp};delete x[disp()];try{await fb.setDoc(fb.doc(fb.db,`utenti/${ME.p}/mio/avvisi`),{...a,disp:x})}catch{}}
 // ---------- Comandi ----------
 const pulisci=p=>{for(const k in F)if(k.startsWith(p))delete F[k]};
 const erroreAccesso=e=>({'auth/email-already-in-use':'Questo nickname è già preso. Se è il tuo, torna indietro e tocca Accedi.','auth/invalid-credential':'Nickname o password sbagliati.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/too-many-requests':'Troppi tentativi: aspetta qualche minuto.','auth/network-request-failed':'Sei senza connessione.','auth/operation-not-allowed':'Accesso non ancora attivo su Firebase: manca un passaggio della pubblicazione.'}[e.code]||'Accesso non riuscito. Riprova.');
@@ -378,16 +407,21 @@ const G=()=>X.g.find(g=>g.n===S.n),nudo=({id,...d})=>d;
 const v=i=>$(i)?.value.trim()||'';
 const leggi=(pre,i)=>{const a=v(`${pre}-${i}-0`),b=v(`${pre}-${i}-1`);return /^\d+$/.test(a)&&/^\d+$/.test(b)?`${+a}-${+b}`:null};
 const A={
-  tab(x){S.tab=x;S.cor=null;scrollTo(0,0)},view(x){S.view=x},nuovo(){S.nuovo='t'},conCodice(){S.nuovo='c'},
+  tab(x){S.tab=x;S.cor=null;S.pro='';scrollTo(0,0)},view(x){S.view=x},nuovo(){S.nuovo='t'},conCodice(){S.nuovo='c'},
   si(){chiudiDlg(true)},no(){chiudiDlg(false)},
-  // indietro: da ogni pagina del torneo alla giornata, dalla giornata alla home
-  indietro(){if(S.pag)A.pag('');else if(S.nuovo)S.nuovo=false;else if(S.me&&S.tab!=='g')A.tab('g');else A.casa()},
+  // indietro: dalle pagine interne alla precedente, dalle schede a Giornata
+  indietro(){if(S.pag)A.pag('');else if(S.pro)S.pro=S.pro==='p'?'':'p';else if(S.nuovo)S.nuovo=false;else if(S.me&&S.tab!=='g')A.tab('g');else if(S.tid&&!S.me)A.casa()},
   torna(){if(history.state?.d)history.back();else A.indietro()},
-  home(){if(history.state?.d){versoHome=true;history.back()}else A.casa()},
+  pro(x){S.pro=x;scrollTo(0,0)},
+  scegliFoto(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&salvaFoto(i.files[0]);i.click()},
+  async viaFoto(){if(await chiedi('Sei sicuro di voler rimuovere l’immagine del profilo?')&&await mio('foto',null)){for(const t of miei||[])fb.deleteDoc(fb.doc(fb.db,`tornei/${t.id}/foto/${ME.p}`)).catch(()=>{});dire('Immagine rimossa')}},
+  async attiva(){await registraTelefono()},
+  async ora(x){const a=avv(),o=+x,ore=a.ore.includes(o)?a.ore.filter(y=>y!==o):[...a.ore,o].sort((p,q)=>p-q);if(!ore.length)return dire('Scegli almeno un orario, o spegni il promemoria.');await mio('avvisi',{...a,ore})},
+  async provaNotifica(){try{await fb.setDoc(fb.doc(fb.db,'prove/'+ME.p),{il:Date.now()});dire('Arriva entro un paio di minuti. Puoi chiudere l’app.')}catch{dire('Non riesco a inviarla. Riprova.')}},
     async cod(){try{await navigator.clipboard.writeText(S.tid);dire('Codice copiato')}catch{dire('Codice: '+S.tid)}},
-  pag(x){S.pag=x;PW='';vedi=false},vai(x){S.tab='g';apriTorneo(x)},  casa(){S.nuovo=false;S.tab='g';try{localStorage.removeItem('torneo')}catch{}history.replaceState(history.state,'',location.pathname);apriTorneo(null)},
+  pag(x){S.pag=x;PW='';vedi=false},vai(x){S.tab='g';S.scelta=false;S.pro='';scrollTo(0,0);apriTorneo(x)},  casa(){S.nuovo=false;S.scelta=true;S.tab='g';try{localStorage.removeItem('torneo')}catch{}history.replaceState(history.state,'',location.pathname);apriTorneo(null)},
   codice(){const c=v('e-cod').toLowerCase();if(!/^[a-z0-9]{8}$/.test(c))return dire('Il codice ha 8 lettere e numeri.');delete F['e-cod'];S.nuovo=false;apriTorneo(c)},
-  async uscita(){if(!await chiedi('Sei sicuro di voler uscire dall’account?'))return;A.casa();S.pag='';await fb.signOut(fb.auth)},
+  async uscita(){if(!await chiedi('Sei sicuro di voler uscire dall’account?'))return;await staccaTelefono();S.pro='';A.casa();S.pag='';await fb.signOut(fb.auth)},
   async registra(){await A.entra(true)},async accedi(){await A.entra(false)},
   async entra(nuovo){
     const n=v('a-nick'),p=codice(n);
@@ -398,7 +432,7 @@ const A={
       const r=fb.doc(fb.db,'utenti/'+p),d=await fb.getDoc(r),ver=d.exists()?d.data().ver:0;
       await (nuovo?fb.createUserWithEmailAndPassword:fb.signInWithEmailAndPassword)(fb.auth,mail(p,ver),PW);
       if(!d.exists())await fb.setDoc(r,{nome:n,ver:0});
-      PW='';vedi=false;S.pag='';delete F['a-nick'];S.tab='g';
+      PW='';vedi=false;S.pag='';delete F['a-nick'];S.tab='g';S.scelta=true;
     }catch(e){dire(erroreAccesso(e))}finally{creando=false}},
   async partecipa(){const b=fb.writeBatch(fb.db),t=T();
     b.update(fb.doc(fb.db,base()),{pl:fb.arrayUnion({id:ME.p,nome:ME.nome}),['acc.'+ME.p]:true});
@@ -465,13 +499,14 @@ const A={
 
 };
 addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await A[b.dataset.a](b.dataset.v)}finally{b.disabled=false;disegna()}});
-addEventListener('input',e=>{const t=e.target;if('pin' in t.dataset){PW=t.value;return}if(!t.id||t.id.startsWith('sel-'))return;
+addEventListener('input',e=>{const t=e.target;if('pin' in t.dataset){PW=t.value;return}if(!t.id||t.id.startsWith('sel-')||t.dataset.avv)return;
   if('sc' in t.dataset){t.value=t.value.replace(/\D/g,'');if(t.value){const a=[...document.querySelectorAll('[data-sc]')],n=a[a.indexOf(t)+1];if(n&&n.id.split('-')[0]===t.id.split('-')[0])setTimeout(()=>{n.focus();n.select()})}}
   F[t.id]=t.type==='checkbox'?t.checked:t.value;conta()});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();chiudiDlg(false)});
-let versoHome=false;addEventListener('toggle',e=>{if(/^d-/.test(e.target.id))F[e.target.id]=e.target.open},true);
-addEventListener('popstate',()=>{if(risposta)chiudiDlg(false);if(versoHome){versoHome=false;A.casa()}else A.indietro();disegna()});
+addEventListener('toggle',e=>{if(/^d-/.test(e.target.id))F[e.target.id]=e.target.open},true);
+addEventListener('popstate',()=>{if(ignora){ignora=false;if(S.tid)history.replaceState(history.state,'',location.pathname+'?t='+S.tid);return disegna()}if(risposta)chiudiDlg(false);A.indietro();disegna()});
 addEventListener('change',async e=>{const t=e.target,x=t.value;
+  if(t.dataset.avv){const c={[t.dataset.avv]:t.checked},a=avv();t.disabled=true;if(t.checked&&!(Notification.permission==='granted'&&a.disp?.[disp()]))await registraTelefono(c);else await mio('avvisi',{...a,...c});t.disabled=false;t.blur();return disegna()}
   if(t.dataset.ed){const d=S.cor==='pre'?PRE:COR,[c,i]=t.dataset.ed.split('-'),ora=x?+new Date(x):0;if(!d)return;
     if(c==='l')d.l=ora;else if(c==='k'){const prima=Math.min(...d.k.filter(Boolean));d.k[i]=ora;if(d.l===prima||!d.l){d.l=Math.min(...d.k.filter(Boolean));if(!isFinite(d.l))d.l=0;const f=document.querySelector('[data-ed=l]');if(f)f.value=d.l?loc(d.l):''}}
     else{const v=d.m[i].split('-');v[c==='a'?0:1]=x;d.m[i]=v.join('-')}return}
@@ -491,7 +526,7 @@ async function avvia(){
     const B='https://www.gstatic.com/firebasejs/12.15.0/firebase-',firebaseConfig=config;
     if(!firebaseConfig)throw Error('config');
     const [a,u,f]=await Promise.all([import(B+'app.js'),import(B+'auth.js'),import(B+'firestore.js')]);
-    const app=a.initializeApp(firebaseConfig);fb={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};
+    const app=a.initializeApp(firebaseConfig);fb={...u,...f,app,auth:u.getAuth(app),db:f.getFirestore(app)};
   }catch{clearTimeout(timer);$('app').innerHTML='<div class="stack"><h2>Non riesco a collegarmi</h2><p>Controlla la connessione e riapri l’app.</p></div>';return}
   let prima=true;
   fb.onAuthStateChanged(fb.auth,u=>{
