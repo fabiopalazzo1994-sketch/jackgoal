@@ -224,7 +224,7 @@ const codice=n=>{const x=n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'
 const grande='style="min-height:56px;font-size:18px;width:100%"';
 function ingresso(){
   const t=T(),inv=t?`<p>Ti hanno invitato al torneo <strong>${E(t.nome)}</strong>.</p>`:'';
-  if(!S.pag)return `<div class="stack" style="max-width:420px;margin:12vh auto 0"><div><h2 style="font-size:44px">Azzecca i risultati, prendi il montepremi</h2></div>${inv}<button class="go" ${grande} data-a="pag" data-v="reg">Registrati</button><button ${grande} data-a="pag" data-v="log">Accedi</button></div>`;
+  if(!S.pag)return `<div class="stack" style="max-width:420px;margin:12vh auto 0"><div><h2 style="font-size:64px;text-align:center">Jackgoal</h2></div>${inv}<button class="go" ${grande} data-a="pag" data-v="reg">Registrati</button><button ${grande} data-a="pag" data-v="log">Accedi</button></div>`;
   const r=S.pag==='reg';
   return `<div class="stack" style="max-width:480px;margin:auto"><h2>${r?'Registrati':'Accedi'}</h2>${inv}<div class="card stack">${nick('a-nick',r?'Inventa un nickname':'Nickname')}${pin(r?'Inventa una password':'Password','pin1',r)}<button class="go" ${grande} data-a="${r?'registra':'accedi'}">${r?'Registrati':'Accedi'}</button>${r?'':'<small class="mut">Password dimenticata? Chiedi all’organizzatore del torneo di azzerarla.</small>'}</div><button data-a="pag" data-v="">Indietro</button></div>`}
 function casa(){return `<div class="stack"><div><h2>Ciao ${E(ME.nome)}</h2></div>
