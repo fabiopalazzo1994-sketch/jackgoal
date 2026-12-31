@@ -89,3 +89,8 @@ test('profilo: foto e notifiche',async()=>{
   await no(getDocs(collection(da('uleo'),T+'/foto')));await si(deleteDoc(doc(u,T+'/foto/uugo')));
   await si(setDoc(doc(u,'prove/uugo'),{il:1}));await no(setDoc(doc(p,'prove/uugo'),{il:1}));await no(getDoc(doc(u,'prove/uugo')));await no(getDoc(doc(u,'centralina/x')));
 });
+
+test('giornate giocate prima dell’app',async()=>{
+  const d=da('uorg'),g=T+'/giornate/14',x={...G(14,Date.now()+6e5),storia:true},y={...x,lock:Date.now()-9e8};
+  await si(setDoc(doc(d,g),x));await si(gioca(d,14,'uugo','uorg'));await si(setDoc(doc(d,g),y));await si(setDoc(doc(d,g),{...y,r:P}));await si(getDocs(collection(d,g+'/schedine')));
+});

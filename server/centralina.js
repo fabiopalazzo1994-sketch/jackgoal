@@ -59,6 +59,7 @@ export async function giro(env,ora=Date.now()){
 }
 
 export async function giornata({db,t,g,ora,scelte,manda}){
+  if(g.storia)return; // giocata prima dell'app: niente avvisi
   // L'ora di creazione distingue una giornata cancellata (la prova) da quella vera riaperta dopo.
   const id=`centralina/${t.id}_${g.n}_${g._nata||0}`,st=await db.leggi(id)||{},prima=JSON.stringify(st),base=`tornei/${t.id}/giornate/${g.n}`,u=`${SITO}?t=${t.id}`;
   const veri=t.pl.filter(p=>!p.off&&p.id.startsWith('u')).map(p=>p.id),nome=p=>t.pl.find(x=>x.id===p)?.nome||'?';
