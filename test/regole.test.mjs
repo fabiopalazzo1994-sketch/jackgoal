@@ -60,3 +60,13 @@ test('password: la azzera solo l’organizzatore e solo ai suoi',async()=>{
   await no(z('uugo','upia'));await no(z('uorg','utom'));await no(z('uorg','uorg'));await si(z('uorg','upia'));
   await no(getDocs(collection(da('upia',0),T+'/giornate')));await si(getDocs(collection(da('upia',1),T+'/giornate')));
 });
+const togli=(io,n,p)=>{const d=da(io),b=writeBatch(d),g=`${T}/giornate/${n}`;b.delete(doc(d,`${g}/schedine/${p}`));b.delete(doc(d,`${g}/giocate/${p}`));return b.commit()};
+test('elimina solo la propria schedina e solo prima della chiusura',async()=>{
+  await si(gioca(da('uugo'),18,'uugo','uugo'));await no(togli('ueva',18,'uugo'));await si(togli('uugo',18,'uugo'));await no(togli('uugo',17,'uugo'));
+});
+test('partite: le corregge solo l’organizzatore e solo prima della chiusura',async()=>{
+  const m=Array(10).fill('C-D');
+  await no(updateDoc(doc(da('uugo'),T+'/giornate/18'),{m}));await no(updateDoc(doc(da('uorg'),T+'/giornate/17'),{m}));
+  await no(updateDoc(doc(da('uorg'),T+'/giornate/18'),{m:['C-D']}));await no(updateDoc(doc(da('uorg'),T+'/giornate/18'),{m,q:1}));
+  await si(updateDoc(doc(da('uorg'),T+'/giornate/18'),{m,k:Array(10).fill(1)}));
+});

@@ -84,10 +84,11 @@ service cloud.firestore {
           && request.resource.data.q is int && request.resource.data.q >= 0
           && request.resource.data.m.size() == 10
           && request.resource.data.r.size() == 0;
-        // Dopo la chiusura si possono cambiare solo i risultati, prima solo l'orario.
+        // Prima della chiusura si correggono partite e orari, dopo solo i risultati.
         allow update: if organizza(t)
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(request.time.toMillis() < resource.data.lock ? ['lock'] : ['r']);
+               .hasOnly(request.time.toMillis() < resource.data.lock ? ['lock', 'm', 'k'] : ['r'])
+          && request.resource.data.lock is int && request.resource.data.m.size() == 10;
         allow delete: if organizza(t);
 
         match /schedine/{p} {
@@ -96,13 +97,13 @@ service cloud.firestore {
           allow create, update: if puoGiocare(t, n, p)
             && request.resource.data.keys().hasOnly(['s', 'da'])
             && request.resource.data.s is list && request.resource.data.s.size() == 10;
-          allow delete: if organizza(t);
+          allow delete: if organizza(t) || (dentro(t) && io() == p && aperta(t, n));
         }
         match /giocate/{p} {
           allow read: if dentro(t);
           allow create, update: if puoGiocare(t, n, p)
             && existsAfter(/databases/$(database)/documents/tornei/$(t)/giornate/$(n)/schedine/$(p));
-          allow delete: if organizza(t);
+          allow delete: if organizza(t) || (dentro(t) && io() == p && aperta(t, n));
         }
       }
       // Solo chi riceve i soldi può mettere o togliere il segno.
