@@ -74,8 +74,7 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
 .pos{width:20px;font-weight:800;font-size:18px;text-align:center;color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.debt{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:12px 0}.debt+.debt{border-top:1px solid var(--line)}.debt .num{font-size:22px}
-.debt label{display:flex;align-items:center;gap:12px;grid-column:1/-1;background:var(--soft);border-radius:14px;padding:11px 14px;font-weight:700}.debt input[type=checkbox],.nc{width:24px;height:24px;min-height:0;accent-color:var(--vio)}.done .num{text-decoration:line-through;opacity:.6}
+.nc{width:24px;height:24px;min-height:0;accent-color:var(--vio)}
 .tor{display:flex;align-items:center;gap:12px;text-align:left}.tor span:nth-child(2){flex:1}
 summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}summary::after{content:"+";font-size:22px;line-height:1;color:var(--mut)}details[open] summary::after{content:"–"}summary::-webkit-details-marker{display:none}
 ul,ol{margin:0;padding-left:20px;display:grid;gap:6px}
@@ -319,14 +318,13 @@ function schedine(g,o){
   :ps.map(s=>`<section class="card" style="margin-bottom:12px"><div class="row sp" style="margin-bottom:10px"><div class="row">${avatar(nome(s.p),s.p)}<h3>${E(nome(s.p))}</h3></div><strong>${o.hits[s.p]} esatt${o.hits[s.p]===1?'o':'i'}</strong></div>${g.m.map((m,i)=>`<div class="pl${ok(s,i)?' hit':''}"><span>${E(m)}</span><b>${E(s.s[i])}</b></div>`).join('')}</section>`).join('')}</div>
 ${g.r.some(x=>!x)?'<button class="txt" data-a="aggiorna">Aggiorna i risultati</button>':''}`;
 }
-const pagato=d=>X.p.some(p=>p.id===`${d.n}_${d.da}_${d.a}`&&p.c===d.c);
-// Storico: una riga per giornata finita. Si apre per vedere esatti e pagamenti.
+// Storico: una riga per giornata finita. Si apre per vedere gli esatti di tutti.
 function risultati(){
   const R=calcola(GG(),X.s),fin=X.g.map(g=>g.n).filter(n=>R[n].finita).sort((a,b)=>b-a);
   if(!fin.length)return '<div class="card">Qui trovi chi ha vinto ogni giornata.</div>';
   return `<div class="card">${fin.map(n=>{const o=R[n],w=o.vincitori,id='d-'+n,pt=o.segni||o.hits;
     return `<details class="ri" id="${id}"${F[id]?' open':''}><summary><span class="gn">${n}ª</span><div>${w.length?`<strong>${w.map(p=>E(nome(p))).join(' e ')}</strong><br><small class="mut">${pt[w[0]]} ${o.segni?'1-X-2':pt[w[0]]===1?'esatto':'esatti'}</small>`:`<strong>${o.stato==='attesa'?'In attesa':'Nessun vincitore'}</strong>`}</div><span class="num" style="font-size:22px">${eu(o.pot)}</span></summary>
-<div style="padding:8px 0 4px">${[...o.ps].sort((a,b)=>o.hits[b.p]-o.hits[a.p]).map(x=>`<div class="pl${w.includes(x.p)?' hit':''}"><span>${E(nome(x.p))}</span><b>${o.hits[x.p]}${o.segni?` esatti, ${o.segni[x.p]} segni`:o.hits[x.p]===1?' esatto':' esatti'}</b></div>`).join('')}${o.debiti.map(d=>{const ok=pagato(d);return `<div class="debt${ok?' done':''}"><span>${E(nome(d.da))} paga ${E(nome(d.a))}</span><span class="num">${eu(d.c)}</span>${d.a===S.me?`<label><input type="checkbox" id="pg-${E(d.n+'_'+d.da+'_'+d.a)}" data-paga="${E(JSON.stringify(d))}"${ok?' checked':''}>Ho ricevuto i soldi</label>`:`<small class="mut">${ok?'Pagato':'Da pagare'}</small>`}</div>`}).join('')}</div></details>`}).join('')}</div>`;
+<div style="padding:8px 0 4px">${[...o.ps].sort((a,b)=>o.hits[b.p]-o.hits[a.p]).map(x=>`<div class="pl${w.includes(x.p)?' hit':''}"><span>${E(nome(x.p))}</span><b>${o.hits[x.p]}${o.segni?` esatti, ${o.segni[x.p]} segni`:o.hits[x.p]===1?' esatto':' esatti'}</b></div>`).join('')}</div></details>`}).join('')}</div>`;
 }
 function gruppo(){
   const t=T(),o=org();
@@ -447,7 +445,7 @@ const A={
 
 };
 addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await A[b.dataset.a](b.dataset.v)}finally{b.disabled=false;disegna()}});
-addEventListener('input',e=>{const t=e.target;if('pin' in t.dataset){PW=t.value;return}if(!t.id||t.dataset.paga||t.id.startsWith('sel-'))return;
+addEventListener('input',e=>{const t=e.target;if('pin' in t.dataset){PW=t.value;return}if(!t.id||t.id.startsWith('sel-'))return;
   if('sc' in t.dataset){t.value=t.value.replace(/\D/g,'');if(t.value){const a=[...document.querySelectorAll('[data-sc]')],n=a[a.indexOf(t)+1];if(n&&n.id.split('-')[0]===t.id.split('-')[0])setTimeout(()=>{n.focus();n.select()})}}
   F[t.id]=t.type==='checkbox'?t.checked:t.value;conta()});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();chiudiDlg(false)});
@@ -457,8 +455,7 @@ addEventListener('change',async e=>{const t=e.target,x=t.value;
   if(t.dataset.ed){const d=S.cor==='pre'?PRE:COR,[c,i]=t.dataset.ed.split('-'),ora=x?+new Date(x):0;if(!d)return;
     if(c==='l')d.l=ora;else if(c==='k'){const prima=Math.min(...d.k.filter(Boolean));d.k[i]=ora;if(d.l===prima||!d.l){d.l=Math.min(...d.k.filter(Boolean));if(!isFinite(d.l))d.l=0;const f=document.querySelector('[data-ed=l]');if(f)f.value=d.l?loc(d.l):''}}
     else{const v=d.m[i].split('-');v[c==='a'?0:1]=x;d.m[i]=v.join('-')}return}
-  if(t.dataset.paga){const d=JSON.parse(t.dataset.paga);await put(`${base()}/pagati/${d.n}_${d.da}_${d.a}`,t.checked?{...d,il:Date.now()}:null)}
-  else if(t.id==="sel-n"){S.n=+x;scrollTo(0,0)}else if(t.id==='n-n'){const n=+x;PRE=n?{n,m:CAL[n].split(','),k:Array(10).fill(0),l:KO[n]?+new Date(KO[n]):0}:null}else return;
+  if(t.id==="sel-n"){S.n=+x;scrollTo(0,0)}else if(t.id==='n-n'){const n=+x;PRE=n?{n,m:CAL[n].split(','),k:Array(10).fill(0),l:KO[n]?+new Date(KO[n]):0}:null}else return;
   t.blur();disegna()});
 setInterval(()=>{const live=Object.values(LV).some(g=>Object.values(g).some(e=>e.s==='live'));if(Date.now()-letto>(live?6e4:3e5)){letto=Date.now();risultatiLive()}},15e3);
 addEventListener('visibilitychange',()=>{if(!document.hidden)letto=0});
