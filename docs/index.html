@@ -17,10 +17,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.15}h2{font-size:26px}
 button,input,select,textarea{font:inherit;color:inherit;font-size:16px;min-height:48px;border-radius:14px;border:0;padding:10px 16px;max-width:100%}
 input,select{background:var(--soft);width:100%}
 button,a.btn{background:var(--card);font-weight:700;cursor:pointer;transition:transform .08s,box-shadow .08s}.card button:not(.go){background:var(--soft)}
-button.go,a.btn{background:var(--gia);color:var(--ink);box-shadow:0 4px 0 var(--gia2)}button.go:active,a.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gia2)}
+button.go{background:var(--vio);color:#fff;box-shadow:0 4px 0 var(--vio2)}button.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--vio2)}button.go[data-a=salva]{background:var(--gia);color:var(--ink);box-shadow:0 4px 0 var(--gia2)}button.go[data-a=salva]:active{box-shadow:0 1px 0 var(--gia2)}
 .big{min-height:58px!important;font-size:18px;width:100%;border-radius:18px!important}
 button.txt{background:none!important;color:var(--mut);font-weight:500}button:disabled{opacity:.6}
-a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);background:var(--soft);min-height:48px;border-radius:14px;padding:10px 16px}
 :focus-visible{outline:3px solid var(--vio);outline-offset:2px}
 label{display:grid;gap:6px}small{font-size:14px}.mut{color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
@@ -31,7 +31,6 @@ svg{display:block}[hidden]{display:none!important}
 </style></head><body>
 <style>
 header{padding:calc(14px + env(safe-area-inset-top)) 0 0}
-header:has(h1){background:var(--gia);padding-bottom:14px;border-radius:0 0 24px 24px}
 header .w{display:flex;gap:8px;align-items:center}
 header h1{font-size:20px;margin-left:4px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb{width:48px;padding:0;display:grid;place-items:center;flex:none}
@@ -50,10 +49,9 @@ nav button[aria-current=true]{color:var(--ink);font-weight:700}nav button svg{bo
 .mad b{font-size:32px;font-weight:800;line-height:1.1}.mad select{position:absolute;inset:0;height:100%;opacity:0}
 dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(100vw - 32px));color:inherit;text-align:center;font-size:18px;font-weight:700}dialog::backdrop{background:#2a215099}dialog p{margin-bottom:20px}dialog button:not(.go){background:var(--soft)}
 /* conto alla rovescia */
-#cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}#cd div{background:var(--vio);border-radius:16px;padding:10px 4px 8px;font-size:13px;color:#fff}#cd b{display:block;font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}#cd.poco div{background:#c8321f}
+#cd{background:var(--card);border-radius:22px;padding:14px 16px;text-align:center;font-size:clamp(24px,8vw,32px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}#cd.poco{color:#c8321f}
 /* home */
-.casa .big1{min-height:230px}.casa button.bt{display:block;width:100%;padding:0;background:none;text-align:left;border-radius:22px}.casa .big1>div:first-child{display:flex;flex-direction:column;justify-content:space-between}.casa h2{font-size:clamp(30px,9vw,40px);overflow-wrap:anywhere}
-.vai{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;padding:9px 18px;font-weight:700;align-self:flex-start}
+.casa .bt{width:100%;min-height:250px;border-radius:26px;padding:26px 18px;display:grid;justify-items:center;align-content:center;gap:18px;box-shadow:0 4px 0 #cfc4ff}.casa .bt:active{transform:translateY(3px);box-shadow:0 1px 0 #cfc4ff}.casa .bt img{border-radius:30px}.casa .bt strong{font-size:clamp(26px,8vw,34px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
 .pic{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}.pic button{font-size:14px;font-weight:500;min-height:44px;padding:8px}
 .ri summary{align-items:center;gap:12px;font-weight:500}.ri summary::after{display:none}.ri+.ri{border-top:1px solid var(--line)}.ri{padding:10px 0}.ri:first-child{padding-top:0}.ri:last-child{padding-bottom:0}.ri .gn{width:44px;font-weight:800;font-size:18px;flex:none}.ri summary>div{flex:1}
 /* partite */
@@ -68,7 +66,7 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 .res{min-width:64px;text-align:center;font-weight:800;font-size:22px}.res.vuoto{color:var(--mut)}
 .inv{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:3}
 .edp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.edp input{grid-column:1/-1}.edp+.edp{border-top:1px solid var(--line);padding-top:14px}.edp select{padding-inline:10px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#dcd3ff;border-radius:16px;padding:4px}.seg button{background:none;min-height:44px;border-radius:12px}.seg [aria-pressed=true]{background:var(--gia)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#dcd3ff;border-radius:16px;padding:4px}.seg button{background:none;min-height:44px;border-radius:12px}.seg [aria-pressed=true]{background:var(--card)}
 .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.chip{background:var(--soft);border-radius:9px;padding:3px 10px;font-size:15px}.chip b{font-weight:800;margin-left:6px}
 .hit{background:var(--ok)}
 .pl{display:grid;grid-template-columns:1fr auto;padding:6px 10px;margin:0 -10px;border-radius:9px;font-size:15px}.pl b{font-weight:800}
@@ -245,7 +243,6 @@ function disegna(){
   $('nav').hidden=!dentro;
   $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Risultati'],['r','Gruppo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
   const fr=(a,l,d)=>`<button class="hb" data-a="${a}" aria-label="${l}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`,casetta=fr('home','Home','M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'),freccia=fr('torna','Indietro','M15 5l-7 7 7 7');
-  document.querySelector('meta[name=theme-color]').content=fondo?'#ffd651':'#ebe5ff';
   $('top').innerHTML=!fondo?'':fuori?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:casetta+(dentro&&S.tab!=='g'?freccia:'')+`<h1>${dentro?E(t.nome):S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':''}</h1>`;
   $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.nuovo==='t'?crea():S.nuovo?conCod():!S.tid?casa():!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:risultati,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
   scrollTo(0,y);conta();ticchetta();
@@ -267,7 +264,7 @@ function ingresso(){
   const r=S.pag==='reg';
   return `<div class="stack">${inv}<div class="card stack">${nick('a-nick','Nickname')}${pin('Password','pin1',r)}${r?'':'<small class="mut">Dimenticata? La azzera l’organizzatore.</small>'}</div><button class="go big" data-a="${r?'registra':'accedi'}">${r?'Registrati':'Accedi'}</button></div>`}
 function casa(){return `<div class="stack"><h2 style="padding:6px 0">Ciao ${E(ME.nome)}</h2>
-${miei.length?`<div class="stack casa">${miei.map(t=>`<button class="bt" data-a="vai" data-v="${E(t.id)}">${biglietto(`<h2>${E(t.nome)}</h2><span class="vai">Gioca</span>`,`<i style="width:58px">${PALLA}</i>`)}</button>`).join('')}</div>`:''}
+${miei.length?`<div class="stack casa">${miei.map(t=>`<button class="bt" data-a="vai" data-v="${E(t.id)}"><img src="logo.svg" alt="" width="132" height="132"><strong>${E(t.nome)}</strong></button>`).join('')}</div>`:''}
 <div class="pic"${miei.length?'':' style="margin-top:0"'}><button data-a="nuovo">Nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div>
 ${telefono()}<button class="txt" data-a="uscita">Esci</button></div>`}
 function conCod(){return `<div class="stack"><div class="card"><input id="e-cod" aria-label="Codice torneo" placeholder="Codice torneo" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></div><button class="go big" data-a="codice">Entra</button></div>`}
@@ -285,11 +282,11 @@ function giornata(){
   const g=gs.find(x=>x.n===S.n)||gs.find(x=>!R[x.n].finita)||gs.at(-1),o=R[g.n],ch=chiusa(g);S.n=g.n;
   const e=o.vincitori[0],testo={vinta:`${o.vincitori.length>1?'Vincono':'Vince'} ${o.vincitori.map(nome).join(' e ')}<br>${o.segni?o.segni[e]+' segni 1X2':o.hits[e]+(o.hits[e]===1?' esatto':' esatti')}${o.vincitori.length>1?`, ${eu(o.parte)} a testa`:''}`,rinviata:'Nessun vincitore, si accumula',attesa:'Aspetta le giornate prima'}[o.stato]||(ch?'Si gioca':`Chiude ${quandoB(g.lock).replace(',',' alle')}`);
   return `<div class="stack">${biglietto(`<p>Montepremi</p><p class="num">${eu(o.pot)}</p><p>${o.stato==='vinta'?testo.split('<br>').map((x,k)=>k?E(x):`<strong>${E(x)}</strong>`).join('<br>'):E(testo)}</p>`,`<b>${g.n}ª</b>giornata${gs.length>1?`${freccia}<select id="sel-n" aria-label="Cambia giornata">${gs.map(x=>opt(x.n,x.n+'ª giornata',g.n)).join('')}</select>`:''}`)}
-${ch?'':`<div id="cd" data-l="${+new Date(g.lock)}" role="timer" aria-label="Tempo per giocare">${['giorni','ore','min','sec'].map(x=>`<div><b>–</b>${x}</div>`).join('')}</div>`}${nuova}${ch?schedine(g,o):gioca(g)}</div>`;
+${ch?'':`<div id="cd" data-l="${+new Date(g.lock)}" role="timer" aria-label="Tempo per giocare"></div>`}${nuova}${ch?schedine(g,o):gioca(g)}</div>`;
 }
 // Conto alla rovescia fino alla chiusura: allo zero le schedine si chiudono da sole.
 function ticchetta(){const c=$('cd');if(!c)return;const d=Math.max(0,+c.dataset.l-Date.now()),x=Math.ceil(d/1e3);
-  [Math.floor(x/86400),Math.floor(x/3600)%24,Math.floor(x/60)%60,x%60].forEach((n,i)=>c.children[i].firstChild.textContent=i?String(n).padStart(2,'0'):n);c.classList.toggle('poco',d<36e5);
+  const z=n=>String(Math.floor(n)).padStart(2,'0'),gg=Math.floor(x/86400);c.textContent=(gg?gg+'g ':'')+`${z(x/3600%24)}h ${z(x/60%60)}m ${z(x%60)}s`;c.classList.toggle('poco',d<36e5);
   if(!d){c.removeAttribute('id');S.mod=null;ascolta();unisci();disegna()}}
 setInterval(ticchetta,1e3);
 const freccia='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
@@ -328,10 +325,9 @@ function risultati(){
 }
 function gruppo(){
   const t=T(),o=org();
-  return `<div class="stack"><a class="btn big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a>
-<div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong></div>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>`).join('')}</div>
-<div class="card row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div>
-<div class="card stack" style="gap:10px"><h3>Regole</h3><p>${eu(t.q)} a testa a giornata.</p><p>Vince chi indovina più risultati esatti. A pari merito si divide.</p><p>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</p><p>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</p></div>
+  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong></div>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>`).join('')}</div>
+<div class="card stack"><div class="row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>
+<div class="card stack" style="gap:10px"><h3>Regole</h3><ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol></div>
 ${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}</div>`;
 }
 // Solo per l'organizzatore: risultati a mano, chiusura, giornate, giocatori, quota.
