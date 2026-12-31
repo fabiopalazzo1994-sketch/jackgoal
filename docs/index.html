@@ -48,6 +48,7 @@ nav button[aria-current=true]{color:var(--ink);font-weight:700}nav button svg{bo
 .mad b{font-size:32px;font-weight:800;line-height:1.1}.mad select{position:absolute;inset:0;height:100%;opacity:0}
 dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(100vw - 32px));color:inherit;text-align:center;font-size:18px;font-weight:700}dialog::backdrop{background:#2a215099}dialog p{margin-bottom:20px}dialog button:not(.go){background:var(--soft)}
 #rit-q{position:relative;width:min(280px,100%);aspect-ratio:1;margin:0 auto 14px;border-radius:18px;overflow:hidden;touch-action:none;cursor:grab;background:var(--soft)}#rit canvas{width:100%;height:100%;display:block;pointer-events:none}#rit-q::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px #2a2150a6,inset 0 0 0 3px #fff;pointer-events:none}#rit-z{width:100%;padding:0;margin-bottom:14px;background:none;accent-color:var(--vio)}
+.li.cla{gap:8px}
 .apri summary{align-items:center;font-size:18px;font-weight:800;min-height:32px}.apri summary::after{display:none}.apri summary svg{transform:rotate(90deg);transition:transform .15s}.apri[open] summary svg{transform:rotate(-90deg)}.apri>div{padding-top:14px}
 /* conto alla rovescia */
 #cd{background:var(--card);border-radius:22px;padding:14px 16px;text-align:center;font-size:clamp(24px,8vw,32px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}#cd.poco{color:#c8321f}
@@ -352,12 +353,15 @@ const IC=[ic('Giornate vinte','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c
   ic('Risultati esatti','<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="var(--vio)"/>'),
   ic('Euro vinti','<circle cx="12" cy="12" r="9.500"/><path d="M15.500 8.500a4.500 4.500 0 1 0 0 7M6.800 11h6M6.800 13.500h5"/>')];
 // Per ogni giocatore: giornate vinte (anche in più d'uno), risultati esatti in tutto, montepremi vinti senza togliere le quote.
-function numeri(R,p){const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||0),0);
-  return `<div class="st"><span>${IC[0]}${somma(x=>x.vincitori.includes(p))}</span><span>${IC[1]}${somma(x=>x.hits[p])}</span><span>${IC[2]}${eu(somma(x=>x.vinto[p]))}</span></div>`}
+const conti=(R,p)=>{const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||0),0);return {v:somma(x=>x.vincitori.includes(p)),e:somma(x=>x.hits[p]),s:somma(x=>x.vinto[p])}};
+function numeri(n){
+  return `<div class="st"><span>${IC[0]}${n.v}</span><span>${IC[1]}${n.e}</span><span>${IC[2]}${eu(n.s)}</span></div>`}
 function gruppo(){
   const t=T(),o=org(),R=calcola(GG(),X.s);
+  // Classifica: euro vinti, poi giornate vinte, poi risultati esatti. A pari euro la posizione è la stessa.
+  const cl=t.pl.filter(p=>!p.off).map(p=>({...p,n:conti(R,p.id)})).sort((a,b)=>b.n.s-a.n.s||b.n.v-a.n.v||b.n.e-a.n.e||a.nome.localeCompare(b.nome));
   const apri=(id,l,x)=>`<details class="card apri" id="d-${id}"${F['d-'+id]?' open':''}><summary>${l}${chev}</summary><div>${x}</div></details>`;
-  return `<div class="stack">${apri('gio','Giocatori',`${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> Gli importi delle vincite sono indicati al lordo delle quote versate.</p></div>`)}
+  return `<div class="stack">${apri('gio','Giocatori',`${cl.map(p=>`<div class="li cla"><b class="pos">${1+cl.filter(x=>x.n.s>p.n.s).length}</b>${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(p.n)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> Gli importi delle vincite sono indicati al lordo delle quote versate.</p></div>`)}
 ${apri('reg','Regole',`<ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol>`)}
 <div class="card stack"><div class="row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>
 ${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}
