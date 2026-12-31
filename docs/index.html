@@ -247,7 +247,7 @@ function disegna(){
   $('nav').hidden=!dentro;
   $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Risultati'],['r','Torneo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${!S.pro&&(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
   const freccia=`<button class="hb" data-a="torna" aria-label="Indietro"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
-  $('top').innerHTML=fuori?S.pag?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:'':!ME.nome?'':(sotto?freccia:'')+`<h1>${S.pro?{p:'Profilo',m:'Modifica profilo',n:'Notifiche'}[S.pro]:S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':dentro?E(t.nome):S.tid?'':'Ciao '+E(ME.nome)}</h1>${S.pro?'':`<button class="io" data-a="pro" data-v="p" aria-label="Profilo">${avatar(ME.nome,ME.p)}</button>`}`;
+  $('top').innerHTML=fuori?S.pag?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:'':!ME.nome?'':(sotto?freccia:'')+`<h1>${S.pro?{p:'Profilo',m:'Modifica profilo',n:'Notifiche'}[S.pro]:S.nuovo==='t'?'Crea nuovo torneo':S.nuovo?'Entra con codice':dentro?E(t.nome):S.tid?'':'Ciao '+E(ME.nome)}</h1>${S.pro?'':`<button class="io" data-a="pro" data-v="p" aria-label="Profilo">${avatar(ME.nome,ME.p)}</button>`}`;
   $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.pro?{p:profilo,m:modProfilo,n:notifiche}[S.pro]():S.nuovo==='t'?crea():S.nuovo?conCod():!S.tid?miei?casa():'<p>Un attimo…</p>':!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:risultati,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
   scrollTo(0,y);conta();ticchetta();
 }
@@ -268,7 +268,7 @@ function ingresso(){
   const r=S.pag==='reg';
   return `<div class="stack">${inv}<div class="card stack">${nick('a-nick','Nickname')}${pin('Password','pin1',r)}${r?'':'<small class="mut">Dimenticata? La azzera l’organizzatore.</small>'}</div><button class="go big" data-a="${r?'registra':'accedi'}">${r?'Registrati':'Accedi'}</button></div>`}
 function casa(){return `<div class="stack">${miei.length?`<div class="stack casa">${miei.map(t=>`<button class="bt" data-a="vai" data-v="${E(t.id)}"><img src="logo.svg" alt="" width="132" height="132"><strong>${E(t.nome)}</strong></button>`).join('')}</div>`:''}
-<div class="pic"${miei.length?'':' style="margin-top:0"'}><button data-a="nuovo">Nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div>
+<div class="pic"${miei.length?'':' style="margin-top:0"'}><button data-a="nuovo">Crea nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div>
 ${telefono()}</div>`}
 // ---------- Profilo ----------
 const chev='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -285,8 +285,8 @@ function notifiche(){
   return `<div class="stack">${Notification.permission==='denied'?`<div class="card stack"><h3>Le notifiche sono bloccate</h3>${inApp()?IOS?'<ol><li>Apri Impostazioni e tocca Notifiche.</li><li>Tocca Jackgoal.</li><li>Accendi “Consenti notifiche” e torna qui.</li></ol>':'<ol><li>Vai alla schermata Home del telefono.</li><li>Tieni premuta l’icona di Jackgoal.</li><li>Tocca “Info app” o la “i”.</li><li>Tocca “Notifiche”, accendile e torna qui.</li></ol>':'<ol><li>In alto, a sinistra dell’indirizzo del sito, tocca l’icona con le due lineette (o il lucchetto).</li><li>Tocca “Autorizzazioni”.</li><li>Accendi “Notifiche” e torna qui.</li></ol>'}</div>`:acceso&&!qui?'<button class="go big" data-a="attiva">Attiva le notifiche su questo telefono</button>':''}
 <div class="card">${sw('nuova','Apertura di una nuova giornata','Ti avvisa quando l’organizzatore apre una giornata e puoi compilare la schedina.')}</div>
 <div class="card stack">${sw('promemoria','Promemoria per giocare la schedina','Ti ricorda di compilare la schedina prima che scada il tempo. Se l’hai già giocata, non ti arriva.')}${a.promemoria?`<p class="mut">Quanto tempo prima della scadenza vuoi essere avvisato? Puoi scegliere più orari.</p><div class="ore">${ORE.map(o=>`<button data-a="ora" data-v="${o}" aria-pressed="${a.ore.includes(o)}">${o===1?'1 ora':o+' ore'}</button>`).join('')}</div>`:''}</div>
-<div class="card">${sw('esatto','Risultato esatto indovinato','Ti avvisa appena finisce una partita di cui hai indovinato il risultato esatto.')}</div>
-<div class="card">${sw('finale','Vincitore della giornata','Quando sono finite tutte le partite, ti dice chi ha vinto e di quanto era il montepremi.')}</div>
+<div class="card">${sw('esatto','Risultato esatto indovinato','Ti avvisa quando indovini un risultato esatto al termine della partita di Serie A.')}</div>
+<div class="card">${sw('finale','Vincitore della giornata','Ti avvisa quando la giornata si è conclusa.')}</div>
 ${qui&&acceso?'<button data-a="provaNotifica">Fai una prova: inviami una notifica</button>':''}</div>`}
 function conCod(){return `<div class="stack"><div class="card"><input id="e-cod" aria-label="Codice torneo" placeholder="Codice torneo" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></div><button class="go big" data-a="codice">Entra</button></div>`}
 function perso(){return '<div class="stack"><h2>Torneo non trovato</h2><p>Controlla il codice con chi ti ha invitato.</p></div>'}
@@ -353,7 +353,7 @@ const IC=[ic('Giornate vinte','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c
   ic('Risultati esatti','<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="var(--vio)"/>'),
   ic('Euro vinti','<circle cx="12" cy="12" r="9.500"/><path d="M15.500 8.500a4.500 4.500 0 1 0 0 7M6.800 11h6M6.800 13.500h5"/>')];
 // Per ogni giocatore: giornate vinte (anche in più d'uno), risultati esatti in tutto, montepremi vinti senza togliere le quote.
-const conti=(R,p)=>{const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||0),0);return {v:somma(x=>x.vincitori.includes(p)),e:somma(x=>x.hits[p]),s:somma(x=>x.vinto[p])}};
+const conti=(R,p)=>{const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||0),0);return {v:somma(x=>x.vincitori.includes(p)),e:somma(x=>x.hits[p]),s:Math.round(somma(x=>x.vincitori.includes(p)?x.pot/x.vincitori.length:0))}};
 function numeri(n){
   return `<div class="st"><span>${IC[0]}${n.v}</span><span>${IC[1]}${n.e}</span><span>${IC[2]}${eu(n.s)}</span></div>`}
 function gruppo(){
@@ -361,12 +361,12 @@ function gruppo(){
   // Classifica: euro vinti, poi giornate vinte, poi risultati esatti. A pari euro la posizione è la stessa.
   const cl=t.pl.filter(p=>!p.off).map(p=>({...p,n:conti(R,p.id)})).sort((a,b)=>b.n.s-a.n.s||b.n.v-a.n.v||b.n.e-a.n.e||a.nome.localeCompare(b.nome));
   const apri=(id,l,x)=>`<details class="card apri" id="d-${id}"${F['d-'+id]?' open':''}><summary>${l}${chev}</summary><div>${x}</div></details>`;
-  return `<div class="stack">${apri('gio','Giocatori',`${cl.map(p=>`<div class="li cla"><b class="pos">${1+cl.filter(x=>x.n.s>p.n.s).length}</b>${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(p.n)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> Gli importi delle vincite sono indicati al lordo delle quote versate.</p></div>`)}
+  return `<div class="stack"><div class="card"><h3 style="margin-bottom:14px">Classifica</h3>${cl.map(p=>`<div class="li cla"><b class="pos">${1+cl.filter(x=>x.n.s>p.n.s).length}</b>${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(p.n)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> Gli importi delle vincite sono indicati al lordo delle quote versate.</p></div></div>
 ${apri('reg','Regole',`<ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol>`)}
-<div class="card stack"><div class="row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>
-${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}
+${apri('cod','Codice torneo',`<div class="stack" style="gap:14px"><div class="row sp"><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>`)}
+${apri('nuo','Nuovo torneo','<div class="stack" style="gap:10px"><button data-a="conCodice">Entra con codice</button><button data-a="nuovo">Crea nuovo torneo</button></div>')}
 ${(miei||[]).length>1?`<div class="card voci">${miei.filter(m=>m.id!==t.id).map(m=>`<button data-a="vai" data-v="${E(m.id)}"><span>${E(m.nome)}</span>${chev}</button>`).join('')}</div>`:''}
-<div class="pic" style="margin-top:20px"><button data-a="nuovo">Nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div></div>`;
+${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}</div>`;
 }
 // Solo per l'organizzatore: risultati a mano, chiusura, giornate, giocatori, quota.
 function gestione(){
