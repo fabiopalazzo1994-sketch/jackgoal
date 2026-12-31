@@ -61,7 +61,8 @@ service cloud.firestore {
       }
       // Foto del profilo e scelte delle notifiche: le vede e le cambia solo il proprietario.
       match /mio/{x} {
-        allow read, write: if entrato() && io() == p && x in ['foto', 'avvisi'];
+        allow read: if entrato() && io() == p;
+        allow write: if entrato() && io() == p && x in ['foto', 'avvisi'];
       }
     }
 
