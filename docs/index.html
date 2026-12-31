@@ -6,10 +6,10 @@
 <script>if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))document.querySelector('[rel=manifest]').remove()</script>
 <meta name="description" content="Torneo privato sui risultati esatti della Serie A"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#ebe5ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jackgoal">
-<link rel="icon" href="icona3-192.png"><link rel="apple-touch-icon" href="icona3-180.png">
+<link rel="icon" href="icona4-192.png"><link rel="apple-touch-icon" href="icona4-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap">
 <style>
-:root{color-scheme:light;--bg:#ebe5ff;--card:#fff;--soft:#f3efff;--line:#e6dfff;--ink:#2a2150;--mut:#6a6191;--vio:#6246ea;--vio2:#4730bd;--gia:#ffd651;--ok:#bdf0d2}
+:root{color-scheme:light;--bg:#ebe5ff;--card:#fff;--soft:#f3efff;--line:#e6dfff;--ink:#2a2150;--mut:#6a6191;--vio:#6246ea;--vio2:#4730bd;--gia:#ffd651;--gia2:#e0ae1c;--ok:#bdf0d2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.15}h2{font-size:26px}h3{font-size:18px}
@@ -17,7 +17,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.15}h2{font-size:26px}
 button,input,select,textarea{font:inherit;color:inherit;font-size:16px;min-height:48px;border-radius:14px;border:0;padding:10px 16px;max-width:100%}
 input,select{background:var(--soft);width:100%}
 button,a.btn{background:var(--card);font-weight:700;cursor:pointer;transition:transform .08s,box-shadow .08s}.card button:not(.go){background:var(--soft)}
-button.go,a.btn{background:var(--vio);color:#fff;box-shadow:0 4px 0 var(--vio2)}button.go:active,a.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--vio2)}
+button.go,a.btn{background:var(--gia);color:var(--ink);box-shadow:0 4px 0 var(--gia2)}button.go:active,a.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gia2)}
 .big{min-height:58px!important;font-size:18px;width:100%;border-radius:18px!important}
 button.txt{background:none!important;color:var(--mut);font-weight:500}button:disabled{opacity:.6}
 a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
@@ -31,6 +31,7 @@ svg{display:block}[hidden]{display:none!important}
 </style></head><body>
 <style>
 header{padding:calc(14px + env(safe-area-inset-top)) 0 0}
+header:has(h1){background:var(--gia);padding-bottom:14px;border-radius:0 0 24px 24px}
 header .w{display:flex;gap:8px;align-items:center}
 header h1{font-size:20px;margin-left:4px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb{width:48px;padding:0;display:grid;place-items:center;flex:none}
@@ -38,7 +39,7 @@ main{padding:16px 0 120px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 nav .w{display:grid;grid-template-columns:repeat(3,1fr);padding:0}
 nav button{background:none;color:var(--mut);font-size:13px;font-weight:500;padding:6px 2px;display:grid;justify-items:center;gap:3px;min-height:54px}
-nav button[aria-current=true]{color:var(--vio);font-weight:700}
+nav button[aria-current=true]{color:var(--ink);font-weight:700}nav button svg{box-sizing:content-box;padding:3px 16px;border-radius:14px}nav button[aria-current=true] svg{background:var(--gia)}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:480px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:16px;z-index:6;animation:su .2s}
 @keyframes su{from{transform:translateY(20px);opacity:0}}
 /* il biglietto del montepremi */
@@ -49,7 +50,7 @@ nav button[aria-current=true]{color:var(--vio);font-weight:700}
 .mad b{font-size:32px;font-weight:800;line-height:1.1}.mad select{position:absolute;inset:0;height:100%;opacity:0}
 dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(100vw - 32px));color:inherit;text-align:center;font-size:18px;font-weight:700}dialog::backdrop{background:#2a215099}dialog p{margin-bottom:20px}dialog button:not(.go){background:var(--soft)}
 /* conto alla rovescia */
-#cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}#cd div{background:var(--card);border-radius:16px;padding:10px 4px 8px;font-size:13px;color:var(--mut)}#cd b{display:block;font-size:28px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}#cd.poco b{color:#c8321f}
+#cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}#cd div{background:var(--vio);border-radius:16px;padding:10px 4px 8px;font-size:13px;color:#fff}#cd b{display:block;font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}#cd.poco div{background:#c8321f}
 /* home */
 .casa .big1{min-height:230px}.casa button.bt{display:block;width:100%;padding:0;background:none;text-align:left;border-radius:22px}.casa .big1>div:first-child{display:flex;flex-direction:column;justify-content:space-between}.casa h2{font-size:clamp(30px,9vw,40px);overflow-wrap:anywhere}
 .vai{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;padding:9px 18px;font-weight:700;align-self:flex-start}
@@ -67,7 +68,7 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 .res{min-width:64px;text-align:center;font-weight:800;font-size:22px}.res.vuoto{color:var(--mut)}
 .inv{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:3}
 .edp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.edp input{grid-column:1/-1}.edp+.edp{border-top:1px solid var(--line);padding-top:14px}.edp select{padding-inline:10px}
-.seg{display:grid;grid-template-columns:1fr 1fr;background:#dcd3ff;border-radius:16px;padding:4px}.seg button{background:none;min-height:44px;border-radius:12px}.seg [aria-pressed=true]{background:var(--card)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#dcd3ff;border-radius:16px;padding:4px}.seg button{background:none;min-height:44px;border-radius:12px}.seg [aria-pressed=true]{background:var(--gia)}
 .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.chip{background:var(--soft);border-radius:9px;padding:3px 10px;font-size:15px}.chip b{font-weight:800;margin-left:6px}
 .hit{background:var(--ok)}
 .pl{display:grid;grid-template-columns:1fr auto;padding:6px 10px;margin:0 -10px;border-radius:9px;font-size:15px}.pl b{font-weight:800}
@@ -244,6 +245,7 @@ function disegna(){
   $('nav').hidden=!dentro;
   $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Risultati'],['r','Gruppo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
   const fr=(a,l,d)=>`<button class="hb" data-a="${a}" aria-label="${l}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`,casetta=fr('home','Home','M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'),freccia=fr('torna','Indietro','M15 5l-7 7 7 7');
+  document.querySelector('meta[name=theme-color]').content=fondo?'#ffd651':'#ebe5ff';
   $('top').innerHTML=!fondo?'':fuori?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:casetta+(dentro&&S.tab!=='g'?freccia:'')+`<h1>${dentro?E(t.nome):S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':''}</h1>`;
   $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.nuovo==='t'?crea():S.nuovo?conCod():!S.tid?casa():!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:risultati,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
   scrollTo(0,y);conta();ticchetta();
@@ -261,7 +263,7 @@ const pin=(l,id,nuova)=>`<label>${l}<span class="row" style="flex-wrap:nowrap"><
 const codice=n=>{const x=n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');return x?'u'+x:''};
 function ingresso(){
   const t=T(),inv=t?`<p style="text-align:center">Invito per <strong>${E(t.nome)}</strong></p>`:'';
-  if(!S.pag)return `<div class="stack" style="padding-top:9vh;gap:18px"><h1 style="font-size:clamp(50px,16vw,76px);text-align:center;letter-spacing:-.04em">Jackgoal</h1><div style="transform:rotate(-4deg);margin:14px 10px 30px">${biglietto('<p>Montepremi</p><p class="num">€€€</p><p>10 risultati esatti</p>',`<i style="width:60px">${PALLA}</i>`)}</div>${inv}<button class="go big" data-a="pag" data-v="reg">Registrati</button><button class="big" data-a="pag" data-v="log">Accedi</button></div>`;
+  if(!S.pag)return `<div class="stack" style="padding-top:5vh;gap:18px"><img src="logo.svg" alt="" width="104" height="104" style="border-radius:24px;margin:0 auto -6px;box-shadow:0 4px 0 var(--gia2)"><h1 style="font-size:clamp(50px,16vw,76px);text-align:center;letter-spacing:-.04em">Jackgoal</h1><div style="transform:rotate(-4deg);margin:14px 10px 30px">${biglietto('<p>Montepremi</p><p class="num">€€€</p><p>10 risultati esatti</p>',`<i style="width:60px">${PALLA}</i>`)}</div>${inv}<button class="go big" data-a="pag" data-v="reg">Registrati</button><button class="big" data-a="pag" data-v="log">Accedi</button></div>`;
   const r=S.pag==='reg';
   return `<div class="stack">${inv}<div class="card stack">${nick('a-nick','Nickname')}${pin('Password','pin1',r)}${r?'':'<small class="mut">Dimenticata? La azzera l’organizzatore.</small>'}</div><button class="go big" data-a="${r?'registra':'accedi'}">${r?'Registrati':'Accedi'}</button></div>`}
 function casa(){return `<div class="stack"><h2 style="padding:6px 0">Ciao ${E(ME.nome)}</h2>
