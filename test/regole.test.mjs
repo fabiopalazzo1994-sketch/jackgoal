@@ -76,6 +76,7 @@ test('prova: finti giocatori, chiusura anticipata, risultati e pulizia',async()=
   await si(updateDoc(doc(d,T),{pl:[...pl,{id:'f-1',nome:'Cugino 1'}]}));
   await si(setDoc(doc(d,g),G(30,Date.now()+36e5)));await si(gioca(d,30,'f-1','uorg'));await si(gioca(d,30,'uorg','uorg'));
   const x={...G(30,Date.now()-6e5)};await si(setDoc(doc(d,g),x));await si(getDocs(collection(d,g+'/schedine')));await si(setDoc(doc(d,g),{...x,r:P}));
+  await si(updateDoc(doc(d,T),{'tot.30':5}));await no(updateDoc(doc(da('uugo'),T),{'tot.30':1}));
   const b=writeBatch(d);b.delete(doc(d,g+'/schedine/f-1'));b.delete(doc(d,g+'/giocate/f-1'));await si(b.commit());
   await si(deleteDoc(doc(d,g)));await si(updateDoc(doc(d,T),{pl}));
 });

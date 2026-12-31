@@ -63,7 +63,12 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 .sc{display:flex;gap:4px;align-items:center}.sc i{font-style:normal;font-weight:800;font-size:20px;width:9px;text-align:center}.sc input{width:40px;min-height:46px;padding:0;text-align:center;font-weight:800;font-size:22px;border-radius:12px}
 .sc b{width:34px;line-height:46px;text-align:center;font-weight:800;font-size:22px}
 .sc input:focus{outline:3px solid var(--vio);outline-offset:0}
-.res{min-width:64px;text-align:center;font-weight:800;font-size:22px}.res.vuoto{color:var(--mut)}
+.res{min-width:66px;text-align:center;font-weight:800;font-size:22px;line-height:1;padding:9px 8px;border-radius:12px;background:var(--ink);color:#fff}.res.live{background:#c8321f}.res.vuoto{background:var(--soft);color:var(--mut)}
+@media(max-width:385px){.mt{gap:5px}.mt .tm{font-size:14px;gap:5px}.sc input{width:36px}.mt .sh{width:23px;height:23px}}
+.gio{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:4px;margin:2px 0 6px}.gio div{border-radius:10px;padding:5px 2px;text-align:center}.gio span{display:block;letter-spacing:-.02em;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gio b{font-weight:800;font-size:18px}.gio .hit span{color:var(--ink)}
+.tre{display:grid;grid-template-columns:1fr 62px 62px;gap:4px;align-items:center;text-align:center;padding:4px 10px;margin:0 -10px;border-radius:12px;font-size:15px}.tre>:first-child{text-align:left}.tre b{font-weight:800;font-size:18px}.tre .res{min-width:0;font-size:16px;padding:7px 4px;border-radius:9px}
+.st{display:grid;grid-template-columns:26px 26px 56px;gap:8px;text-align:center;font-weight:800;font-size:15px;white-space:nowrap}.li .st{flex:none}.st span{display:grid;justify-items:center;gap:3px;min-width:24px}.st svg,.esi{flex:none}
+.li strong{overflow-wrap:anywhere;line-height:1.2;display:block}
 .inv{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:3}
 .edp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.edp input{grid-column:1/-1}.edp+.edp{border-top:1px solid var(--line);padding-top:14px}.edp select{padding-inline:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#dcd3ff;border-radius:16px;padding:4px}.seg button{background:none;min-height:44px;border-radius:12px}.seg [aria-pressed=true]{background:var(--card)}
@@ -104,15 +109,14 @@ let fb=null,ready=false,late=false,stale=false,creando=false,installa=null;
 // ---------- Regole del gioco ----------
 const ULTIMA=38,segno=x=>{const [a,b]=x.split('-');return Math.sign(a-b)};
 function calcola(rounds,schedine){
-  let pot=0,dati={},fermo=false;const out={};
+  let pot=0,fermo=false;const out={};
   for(const g of [...rounds].sort((a,b)=>a.n-b.n)){
     const ps=schedine.filter(s=>s.n===g.n),hits={};
     for(const s of ps)hits[s.p]=s.s.filter((x,i)=>isScore(g.r?.[i])&&x===g.r[i]).length;
-    const finita=g.m.every((_,i)=>g.r?.[i]),riporto=fermo?0:pot,o=out[g.n]={hits,finita,riporto,debiti:[],vincitori:[],netto:{},ps};
-    o.pot=riporto+g.q*ps.length;
+    const finita=g.m.every((_,i)=>g.r?.[i]),riporto=fermo?0:pot,o=out[g.n]={hits,finita,riporto,vincitori:[],vinto:{},ps};
+    o.pot=riporto+g.q*Math.max(g.tot||0,ps.length);
     if(!finita)fermo=true;
     if(fermo){o.stato=finita?'attesa':'aperta';continue}
-    for(const s of ps)dati[s.p]=(dati[s.p]||0)+g.q;
     pot=o.pot;
     const max=Math.max(0,...Object.values(hits));
     if(!ps.length||(max<g.min&&g.n!==ULTIMA)){o.stato='rinviata';continue}
@@ -121,11 +125,8 @@ function calcola(rounds,schedine){
       punti=o.segni=Object.fromEntries(ps.map(s=>[s.p,s.s.filter((x,i)=>isScore(g.r[i])&&isScore(x)&&segno(x)===segno(g.r[i])).length]))}
     const top=Math.max(...Object.values(punti));o.vincitori=ps.filter(s=>punti[s.p]===top).map(s=>s.p).sort();
     const k=o.vincitori.length,parte=Math.floor(pot/k);let resto=pot-parte*k;o.parte=parte;
-    for(const p in dati)o.netto[p]=-dati[p];
-    for(const p of o.vincitori)o.netto[p]=(o.netto[p]||0)+parte+(resto-->0?1:0);
-    const dare=Object.entries(o.netto).filter(x=>x[1]<0).map(x=>[x[0],-x[1]]),avere=Object.entries(o.netto).filter(x=>x[1]>0).map(x=>[...x]);
-    let j=0;for(const d of dare)while(d[1]>0&&j<avere.length){const c=Math.min(d[1],avere[j][1]);o.debiti.push({n:g.n,da:d[0],a:avere[j][0],c});d[1]-=c;avere[j][1]-=c;if(!avere[j][1])j++}
-    pot=0;dati={};
+    for(const p of o.vincitori)o.vinto[p]=parte+(resto-->0?1:0);
+    pot=0;
   }
   return out;
 }
@@ -197,7 +198,7 @@ function ascolta(){
 function unisci(){
   X.s=X.g.flatMap(g=>{const r=giri[g.n],o=(p,s,da)=>({id:g.n+'_'+p,n:g.n,p,s,da});if(!r)return[];
     return chiusa(g)&&r.tutte?r.tutte.map(d=>o(d.id,d.s,d.da)):r.segni.map(d=>o(d.id,d.id===S.me&&r.mia?r.mia.s:Array(10).fill(''),d.da))});
-  agg();
+  fissa();agg();
 }
 const attesa=()=>(X.carico||X.g.some(g=>chiusa(g)&&!giri[g.n]?.tutte));
 function agg(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'){stale=true;return}disegna()}
@@ -215,7 +216,11 @@ const org=()=>T()?.org===S.me;
 const attivi=()=>T().pl.filter(p=>!p.off);
 // Risultati: quelli salvati contano per primi, poi quelli finali arrivati da ESPN.
 let LV={},PRE=null,COR=null,letto=0;
-const eff=g=>({...g,r:g.m.map((_,i)=>g.r?.[i]||(LV[g.n]?.[i]?.s==='fine'?LV[g.n][i].r:''))}),GG=()=>X.g.map(eff);
+const eff=g=>({...g,r:g.m.map((_,i)=>g.r?.[i]||(LV[g.n]?.[i]?.s==='fine'?LV[g.n][i].r:''))}),GG=()=>X.g.map(g=>({...eff(g),tot:T()?.tot?.[g.n]??attivi().length}));
+// Alla chiusura si fissa quanti giocatori mettono la quota: chi entra dopo non cambia i montepremi passati.
+const fissate=new Set;
+function fissa(){const t=T();if(!t||!org())return;for(const g of X.g){const k=S.tid+g.n;if(!chiusa(g)||t.tot?.[g.n]||fissate.has(k))continue;fissate.add(k);
+  fb.updateDoc(fb.doc(fb.db,base()),{['tot.'+g.n]:attivi().length}).catch(()=>fissate.delete(k))}}
 const giorno=d=>loc(d).slice(0,10),quandoB=d=>new Date(d).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 async function risultatiLive(avvisa){
   if(!S.me||document.hidden)return;
@@ -284,7 +289,7 @@ function giornata(){
   const gs=GG().sort((a,b)=>a.n-b.n),R=calcola(gs,X.s),nuova=org()&&!gs.some(g=>!chiusa(g))?prossima():'';
   if(!gs.length)return `<div class="stack">${nuova||'<div class="card">L’organizzatore deve ancora aprire la prima giornata.</div>'}</div>`;
   const g=gs.find(x=>x.n===S.n)||gs.find(x=>!R[x.n].finita)||gs.at(-1),o=R[g.n],ch=chiusa(g);S.n=g.n;
-  const e=o.vincitori[0],testo={vinta:`${o.vincitori.length>1?'Vincono':'Vince'} ${o.vincitori.map(nome).join(' e ')}<br>${o.segni?o.segni[e]+' segni 1X2':o.hits[e]+(o.hits[e]===1?' esatto':' esatti')}${o.vincitori.length>1?`, ${eu(o.parte)} a testa`:''}`,rinviata:'Nessun vincitore, si accumula',attesa:'Aspetta le giornate prima'}[o.stato]||(ch?'Si gioca':`Chiude ${quandoB(g.lock).replace(',',' alle')}`);
+  const e=o.vincitori[0],testo={vinta:`${o.vincitori.length>1?'Vincono':'Vince'} ${o.vincitori.map(nome).join(' e ')}<br>${o.segni?o.segni[e]+' segni 1X2':o.hits[e]+(o.hits[e]===1?' esatto':' esatti')}${o.vincitori.length>1?`, ${eu(o.parte)} a testa`:''}`,rinviata:'Nessun vincitore, il montepremi verrà trasferito sulla prossima giornata',attesa:'Aspetta le giornate prima'}[o.stato]||(ch?'Si gioca':`Chiude ${quandoB(g.lock).replace(',',' alle')}`);
   return `<div class="stack">${biglietto(`<p>Montepremi</p><p class="num">${eu(o.pot)}</p><p>${o.stato==='vinta'?testo.split('<br>').map((x,k)=>k?E(x):`<strong>${E(x)}</strong>`).join('<br>'):E(testo)}</p>`,`<b>${g.n}ª</b>giornata${gs.length>1?`${freccia}<select id="sel-n" aria-label="Cambia giornata">${gs.map(x=>opt(x.n,x.n+'ª giornata',g.n)).join('')}</select>`:''}`)}
 ${ch?'':`<div id="cd" data-l="${+new Date(g.lock)}" role="timer" aria-label="Tempo per giocare"></div>`}${nuova}${ch?schedine(g,o):gioca(g)}${!ch&&inProva()?'<button class="big" data-a="simula">Simula i risultati</button>':''}</div>`;
 }
@@ -312,10 +317,13 @@ ${ferma?`<button class="go big inv" data-a="modifica">Modifica schedina</button>
 function schedine(g,o){
   const ps=[...o.ps].sort((a,b)=>o.hits[b.p]-o.hits[a.p]||nome(a.p).localeCompare(nome(b.p)));
   if(!ps.length)return '<p>Nessuno ha giocato questa giornata.</p>';
-  const lv=i=>LV[g.n]?.[i],ris=i=>g.r?.[i]==='x'?'Rinv.':g.r?.[i]||(lv(i)?.s==='live'?lv(i).r:''),sotto=i=>g.r?.[i]?'':lv(i)?.s==='live'?'In corso':/rinviata|sospesa/.test(lv(i)?.s||'')?'Partita '+lv(i).s:'',ok=(s,i)=>isScore(g.r?.[i])&&s.s[i]===g.r[i];
+  const lv=i=>LV[g.n]?.[i],live=i=>!g.r?.[i]&&lv(i)?.s==='live',ris=i=>g.r?.[i]==='x'?'Rinv.':g.r?.[i]||(live(i)?lv(i).r:''),
+    ok=(s,i)=>isScore(ris(i))&&s.s[i]===ris(i),n=s=>g.m.filter((_,i)=>ok(s,i)).length,inCorso=g.m.some((_,i)=>live(i)),
+    vero=i=>`<span class="res${ris(i)?live(i)?' live':'':' vuoto'}">${E(ris(i)||'-')}</span>`,sotto=i=>live(i)?'In corso':!g.r?.[i]&&/rinviata|sospesa/.test(lv(i)?.s||'')?'Partita '+lv(i).s:'';
+  ps.sort((a,b)=>n(b)-n(a));
   return `<div class="seg">${[['m','Per partita'],['p','Per giocatore']].map(([k,l])=>`<button data-a="view" data-v="${k}" aria-pressed="${S.view===k}">${l}</button>`).join('')}</div>
-<div${S.view==='m'?' class="card"':''}>${S.view==='m'?g.m.map((m,i)=>`<section class="mt">${team(m.split('-')[0])}<span class="res${ris(i)?'':' vuoto'}">${E(ris(i)||'-')}</span>${team(m.split('-')[1])}${sotto(i)?`<small class="mut" style="grid-column:1/-1;text-align:center">${sotto(i)}</small>`:''}<div class="chips">${ps.map(s=>`<span class="chip${ok(s,i)?' hit':''}">${E(nome(s.p))}<b>${E(s.s[i])}</b></span>`).join('')}</div></section>`).join('')
-  :ps.map(s=>`<section class="card" style="margin-bottom:12px"><div class="row sp" style="margin-bottom:10px"><div class="row">${avatar(nome(s.p),s.p)}<h3>${E(nome(s.p))}</h3></div><strong>${o.hits[s.p]} esatt${o.hits[s.p]===1?'o':'i'}</strong></div>${g.m.map((m,i)=>`<div class="pl${ok(s,i)?' hit':''}"><span>${E(m)}</span><b>${E(s.s[i])}</b></div>`).join('')}</section>`).join('')}</div>
+<div${S.view==='m'?' class="card"':''}>${S.view==='m'?g.m.map((m,i)=>`<section class="mt">${team(m.split('-')[0])}${vero(i)}${team(m.split('-')[1])}${sotto(i)?`<small class="mut" style="grid-column:1/-1;text-align:center">${sotto(i)}</small>`:''}<div class="gio">${ps.map(s=>`<div${ok(s,i)?' class="hit"':''}><span>${E(nome(s.p))}</span><b>${E(s.s[i])}</b></div>`).join('')}</div></section>`).join('')
+  :ps.map(s=>`<section class="card" style="margin-bottom:12px"><div class="row sp" style="margin-bottom:10px"><div class="row">${avatar(nome(s.p),s.p)}<h3>${E(nome(s.p))}</h3></div><strong>${n(s)} esatt${n(s)===1?'o':'i'}${inCorso?' per ora':''}</strong></div><div class="tre mut"><small></small><small>Finale</small><small>Giocato</small></div>${g.m.map((m,i)=>`<div class="tre${ok(s,i)?' hit':''}"><span>${E(m)}</span>${vero(i)}<b>${E(s.s[i])}</b></div>`).join('')}</section>`).join('')}</div>
 ${g.r.some(x=>!x)?'<button class="txt" data-a="aggiorna">Aggiorna i risultati</button>':''}`;
 }
 // Storico: una riga per giornata finita. Si apre per vedere gli esatti di tutti.
@@ -323,12 +331,17 @@ function risultati(){
   const R=calcola(GG(),X.s),fin=X.g.map(g=>g.n).filter(n=>R[n].finita).sort((a,b)=>b-a);
   if(!fin.length)return '<div class="card">Qui trovi chi ha vinto ogni giornata.</div>';
   return `<div class="card">${fin.map(n=>{const o=R[n],w=o.vincitori,id='d-'+n,pt=o.segni||o.hits;
-    return `<details class="ri" id="${id}"${F[id]?' open':''}><summary><span class="gn">${n}ª</span><div>${w.length?`<strong>${w.map(p=>E(nome(p))).join(' e ')}</strong><br><small class="mut">${pt[w[0]]} ${o.segni?'1-X-2':pt[w[0]]===1?'esatto':'esatti'}</small>`:`<strong>${o.stato==='attesa'?'In attesa':'Nessun vincitore'}</strong>`}</div><span class="num" style="font-size:22px">${eu(o.pot)}</span></summary>
+    return `<details class="ri" id="${id}"${F[id]?' open':''}><summary><span class="gn">${n}ª</span><div>${w.length?`<strong>${w.map(p=>E(nome(p))).join(' e ')}</strong><br><small class="mut">${pt[w[0]]} ${o.segni?'1-X-2':pt[w[0]]===1?'esatto':'esatti'}</small>`:`<strong>${o.stato==='attesa'?'In attesa':'Nessun vincitore'}</strong>`}</div><span class="num" style="font-size:22px">${eu(o.pot)}</span>${o.stato==='vinta'?esito(true):o.stato==='rinviata'?esito(false):''}</summary>
 <div style="padding:8px 0 4px">${[...o.ps].sort((a,b)=>o.hits[b.p]-o.hits[a.p]).map(x=>`<div class="pl${w.includes(x.p)?' hit':''}"><span>${E(nome(x.p))}</span><b>${o.hits[x.p]}${o.segni?` esatti, ${o.segni[x.p]} segni`:o.hits[x.p]===1?' esatto':' esatti'}</b></div>`).join('')}</div></details>`}).join('')}</div>`;
 }
+const esito=si=>`<svg class="esi" width="26" height="26" viewBox="0 0 26 26" role="img" aria-label="${si?'Montepremi vinto':'Montepremi non vinto'}"><circle cx="13" cy="13" r="13" fill="${si?'#1f9d57':'#d63a2b'}"/><path d="${si?'M7 13.500l4 4 8-8.500':'M8.500 8.500l9 9M17.500 8.500l-9 9'}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ic=(l,d)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--vio)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${l}">${d}</svg>`;
+// Per ogni giocatore: giornate vinte (anche in più d'uno), risultati esatti in tutto, montepremi vinti senza togliere le quote.
+function numeri(R,p){const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||0),0);
+  return `<div class="st"><span>${ic('Giornate vinte','<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5.500H3.500c0 3.500 1.500 5 4 5M17 5.500h3.500c0 3.500-1.500 5-4 5M12 14v5M8 20h8"/>')}${somma(x=>x.vincitori.includes(p))}</span><span>${ic('Risultati esatti','<circle cx="12" cy="12" r="9.500"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="var(--vio)"/>')}${somma(x=>x.hits[p])}</span><span>${ic('Euro vinti','<circle cx="12" cy="12" r="9.500"/><path d="M15.500 8.500a4.500 4.500 0 1 0 0 7M6.800 11h6M6.800 13.500h5"/>')}${eu(somma(x=>x.vinto[p]))}</span></div>`}
 function gruppo(){
-  const t=T(),o=org();
-  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong></div>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>`).join('')}</div>
+  const t=T(),o=org(),R=calcola(GG(),X.s);
+  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}</div>
 <div class="card stack"><div class="row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>
 <div class="card stack" style="gap:10px"><h3>Regole</h3><ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol></div>
 ${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}</div>`;
@@ -431,7 +444,7 @@ const A={
   async fineprova(){if(!await chiedi('Sei sicuro di voler cancellare la prova? Spariscono i giocatori finti e tutte le giornate, con schedine e risultati.'))return;
     dire('Sto cancellando la prova…');const t=T(),vai=async a=>(await Promise.all(a.map(p=>put(`${base()}/${p}`,null)))).every(Boolean);
     if(!await vai([...X.s.map(s=>'schedine/'+s.id),...X.p.map(p=>'pagati/'+p.id)])||!await vai(X.g.map(g=>'giornate/'+g.n)))return;
-    if(await put(base(),{...nudo(t),pl:t.pl.filter(p=>!finto(p))})){S.n=S.mod=null;F={};dire('Prova cancellata: il torneo è pronto per i cugini.')}},
+    fissate.clear();const {tot,...resto}=nudo(t);if(await put(base(),{...resto,pl:t.pl.filter(p=>!finto(p))})){S.n=S.mod=null;F={};dire('Prova cancellata: il torneo è pronto per i cugini.')}},
   modifica(){S.mod=S.n},
   lascia(){pulisci(`p-${S.n}-`);S.mod=null},
   async salva(){const g=G(),pre=`p-${g.n}-${S.me}`;if(chiusa(g))return dire('Schedine chiuse: il tempo è scaduto.');
@@ -439,7 +452,7 @@ const A={
     if(await put(`${base()}/schedine/${g.n}_${S.me}`,{n:g.n,p:S.me,s})){pulisci(pre+'-');S.mod=null;scrollTo(0,0);dire('Schedina salvata')}},
   async cancella(){const g=G();if(!await chiedi('Sei sicuro di voler svuotare la schedina?'))return;if(await put(`${base()}/schedine/${g.n}_${S.me}`,null)){pulisci(`p-${g.n}-`);S.mod=null;dire('Schedina svuotata')}},
   async risultati(){const g=G(),pre='r-'+g.n,r=g.m.map((_,i)=>$(`${pre}-${i}-x`).checked?'x':leggi(pre,i)||'');if(await put(`${base()}/giornate/${g.n}`,{...nudo(g),r})){pulisci(pre+'-');dire('Risultati salvati')}},
-  async elimina(){const g=G();if(!await chiedi(`Sei sicuro di voler eliminare la ${g.n}ª giornata con tutte le schedine?`))return;for(const s of X.s.filter(s=>s.n===g.n))if(!await put(`${base()}/schedine/${s.id}`,null))return;for(const p of X.p.filter(p=>p.id.startsWith(g.n+'_')))await put(`${base()}/pagati/${p.id}`,null);if(await put(`${base()}/giornate/${g.n}`,null))S.n=null},
+  async elimina(){const g=G();if(!await chiedi(`Sei sicuro di voler eliminare la ${g.n}ª giornata con tutte le schedine?`))return;for(const s of X.s.filter(s=>s.n===g.n))if(!await put(`${base()}/schedine/${s.id}`,null))return;for(const p of X.p.filter(p=>p.id.startsWith(g.n+'_')))await put(`${base()}/pagati/${p.id}`,null);if(await put(`${base()}/giornate/${g.n}`,null)){S.n=null;const t=nudo(T());if(t.tot?.[g.n]){const tot={...t.tot};delete tot[g.n];await put(base(),{...t,tot})}fissate.delete(S.tid+g.n)}},
   async off(x){const t=T();const off=!t.pl.find(p=>p.id===x).off,fuori={...t.fuori};if(off)fuori[x]=true;else delete fuori[x];await put(base(),{...nudo(t),fuori,pl:t.pl.map(p=>p.id===x?{...p,off}:p)})},
   async regole(){const q=euro(v('g-q'));if(q===null)return dire('Quota non valida.');if(await put(base(),{...nudo(T()),q,min:1})){pulisci('g-');dire('Quota salvata')}},
 
