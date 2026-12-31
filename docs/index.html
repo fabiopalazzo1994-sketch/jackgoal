@@ -31,13 +31,12 @@ svg{display:block}[hidden]{display:none!important}
 </style></head><body>
 <style>
 header{padding:calc(14px + env(safe-area-inset-top)) 0 0}
-header .w{display:flex;gap:12px;align-items:center}
-header h1{font-size:20px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ind{width:48px;padding:0;display:grid;place-items:center;flex:none}
-#cod{display:grid;padding:5px 14px;min-height:48px;text-align:right;line-height:1.2;flex:none}#cod small{font-size:13px;color:var(--mut);font-weight:500}#cod b{font-weight:800;color:var(--vio);letter-spacing:.03em}
+header .w{display:flex;gap:8px;align-items:center}
+header h1{font-size:20px;margin-left:4px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb{width:48px;padding:0;display:grid;place-items:center;flex:none}
 main{padding:16px 0 120px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-nav .w{display:grid;grid-template-columns:repeat(4,1fr);padding:0}
+nav .w{display:grid;grid-template-columns:repeat(3,1fr);padding:0}
 nav button{background:none;color:var(--mut);font-size:13px;font-weight:500;padding:6px 2px;display:grid;justify-items:center;gap:3px;min-height:54px}
 nav button[aria-current=true]{color:var(--vio);font-weight:700}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:480px;background:var(--ink);color:#fff;padding:14px 18px;border-radius:16px;z-index:6;animation:su .2s}
@@ -48,6 +47,14 @@ nav button[aria-current=true]{color:var(--vio);font-weight:700}
 .big1>div{padding:18px 12px 18px 20px}.big1 .num{font-size:clamp(50px,16vw,68px);letter-spacing:-.03em;margin:2px 0 6px}
 .mad{border-left:3px dashed #c4951280;display:grid;place-content:center;justify-items:center;text-align:center;position:relative;padding:0!important}
 .mad b{font-size:32px;font-weight:800;line-height:1.1}.mad select{position:absolute;inset:0;height:100%;opacity:0}
+dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(100vw - 32px));color:inherit;text-align:center;font-size:18px;font-weight:700}dialog::backdrop{background:#2a215099}dialog p{margin-bottom:20px}dialog button:not(.go){background:var(--soft)}
+/* conto alla rovescia */
+#cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}#cd div{background:var(--card);border-radius:16px;padding:10px 4px 8px;font-size:13px;color:var(--mut)}#cd b{display:block;font-size:28px;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}#cd.poco b{color:#c8321f}
+/* home */
+.casa .big1{min-height:230px}.casa button.bt{display:block;width:100%;padding:0;background:none;text-align:left;border-radius:22px}.casa .big1>div:first-child{display:flex;flex-direction:column;justify-content:space-between}.casa h2{font-size:clamp(30px,9vw,40px);overflow-wrap:anywhere}
+.vai{display:inline-block;background:var(--ink);color:#fff;border-radius:12px;padding:9px 18px;font-weight:700;align-self:flex-start}
+.pic{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}.pic button{font-size:14px;font-weight:500;min-height:44px;padding:8px}
+.ri summary{align-items:center;gap:12px;font-weight:500}.ri summary::after{display:none}.ri+.ri{border-top:1px solid var(--line)}.ri{padding:10px 0}.ri:first-child{padding-top:0}.ri:last-child{padding-bottom:0}.ri .gn{width:44px;font-weight:800;font-size:18px;flex:none}.ri summary>div{flex:1}
 /* partite */
 
 .mt{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 0}
@@ -77,6 +84,7 @@ ul,ol{margin:0;padding-left:20px;display:grid;gap:6px}
 <header><div class="w" id="top"></div></header>
 <main><div class="w" id="app"><p>Un attimo…</p></div></main>
 <nav id="nav" hidden><div class="w"></div></nav>
+<dialog id="dlg" aria-labelledby="dlg-t"><p id="dlg-t"></p><div class="two"><button data-a="no">No</button><button class="go" data-a="si">Sì</button></div></dialog>
 <div id="msg" role="status" hidden></div>
 <script type="module">
 import {partite} from './espn.js';
@@ -93,7 +101,7 @@ const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStora
 
 // S = dove sono nell'app, F = quello che è scritto nei campi, X = i dati del torneo
 let S={tab:'g',tid:null,n:null,view:'m',me:null,mod:null,cor:null,nuovo:false,pag:''},F={},X={t:[],g:[],s:[],p:[]};
-let fb=null,ready=false,late=false,sure='',stale=false,creando=false,installa=null;
+let fb=null,ready=false,late=false,stale=false,creando=false,installa=null;
 
 // ---------- Regole del gioco ----------
 const ULTIMA=38,segno=x=>{const [a,b]=x.split('-');return Math.sign(a-b)};
@@ -137,6 +145,9 @@ async function put(path,data){
   try{await Promise.race([b.commit(),new Promise((_,no)=>setTimeout(()=>no({code:'lento'}),12e3))]);return true}
   catch(e){dire(e.code==='permission-denied'?'Operazione non permessa: forse il tempo è scaduto.':'Non ho conferma del salvataggio. Controlla la connessione e riprova.');return false}
 }
+let risposta=null;
+function chiedi(t){$('dlg-t').textContent=t;$('dlg').showModal();return new Promise(r=>risposta=r)}
+function chiudiDlg(x){$('dlg').close();risposta?.(x);risposta=null}
 let mt;function dire(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4500)}
 const righe=q=>q.docs.map(d=>({...d.data(),id:d.id}));
 const cod=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
@@ -231,13 +242,14 @@ function disegna(){
   stale=false;const t=T(),y=scrollY,dentro=!!(t&&S.me&&ME?.nome&&!S.nuovo),fuori=!ready||!ME,home=!fuori&&!S.tid&&!S.nuovo,fondo=fuori?!!S.pag:!home;
   if(ready&&fondo&&!history.state?.d)history.pushState({d:1},'');
   $('nav').hidden=!dentro;
-  $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Classifica'],['s','Conti'],['r','Gruppo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
-  $('top').innerHTML=!fondo?'':`<button id="ind" data-a="torna" aria-label="${fuori?'Indietro':S.tab==='a'&&dentro?'Torna al gruppo':'Torna alla home'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${dentro?E(t.nome):fuori?(S.pag==='reg'?'Registrati':'Accedi'):S.nuovo?'Nuovo torneo':''}</h1>`+(dentro?`<button id="cod" data-a="cod" aria-label="Copia il codice del torneo"><small>Codice</small><b>${E(S.tid)}</b></button>`:'');
-  $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.nuovo?crea():!S.tid?casa():!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:classifica,s:conti,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
-  scrollTo(0,y);conta();
+  $('nav').firstElementChild.innerHTML=[['g','Giornata'],['c','Risultati'],['r','Gruppo']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${(S.tab==='a'?'r':S.tab)===k}">${ico(k)}${l}</button>`).join('');
+  const fr=(a,l,d)=>`<button class="hb" data-a="${a}" aria-label="${l}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`,casetta=fr('home','Home','M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'),freccia=fr('torna','Indietro','M15 5l-7 7 7 7');
+  $('top').innerHTML=!fondo?'':fuori?freccia+`<h1>${S.pag==='reg'?'Registrati':'Accedi'}</h1>`:casetta+(dentro&&S.tab!=='g'?freccia:'')+`<h1>${dentro?E(t.nome):S.nuovo==='t'?'Nuovo torneo':S.nuovo?'Entra con codice':''}</h1>`;
+  $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Un attimo…'}</p>`:!ME?ingresso():!ME.nome?'<p>Entro…</p>':S.nuovo==='t'?crea():S.nuovo?conCod():!S.tid?casa():!t?perso():!S.me?invitato():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:risultati,r:gruppo,a:org()?gestione:gruppo}[S.tab]();
+  scrollTo(0,y);conta();ticchetta();
 }
 function conta(){const c=$('conta');if(!c)return;const v=[...document.querySelectorAll('.mt')].filter(m=>[...m.querySelectorAll('input[data-sc]')].every(i=>i.value)).length;c.textContent=v<10?` ${v}/10`:''}
-const biglietto=(dentro,madre)=>`<section class="bw"><div class="big1"><div>${dentro}</div><div class="mad">${madre}</div></div></section>`;
+const biglietto=(dentro,madre)=>`<span class="bw" style="display:block"><div class="big1"><div>${dentro}</div><div class="mad">${madre}</div></div></span>`;
 function crea(){return `<div class="stack">
 <div class="card stack"><label>Nome del torneo<input id="c-nome" maxlength="40" value="${val('c-nome')}"></label>
 <label>Quota a giornata, in euro<input id="c-q" inputmode="decimal" value="${val('c-q','5')}"></label></div>
@@ -253,10 +265,10 @@ function ingresso(){
   const r=S.pag==='reg';
   return `<div class="stack">${inv}<div class="card stack">${nick('a-nick','Nickname')}${pin('Password','pin1',r)}${r?'':'<small class="mut">Dimenticata? La azzera l’organizzatore.</small>'}</div><button class="go big" data-a="${r?'registra':'accedi'}">${r?'Registrati':'Accedi'}</button></div>`}
 function casa(){return `<div class="stack"><h2 style="padding:6px 0">Ciao ${E(ME.nome)}</h2>
-${miei.map(t=>`<button class="big tor" data-a="vai" data-v="${E(t.id)}">${avatar(t.nome,t.id)}<span>${E(t.nome)}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}
-<button class="go big" data-a="nuovo">Nuovo torneo</button>
-<div class="card" style="display:grid;grid-template-columns:1fr auto;gap:10px"><input id="e-cod" aria-label="Codice torneo" placeholder="Codice torneo" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"><button data-a="codice">Entra</button></div>
-${telefono()}<button class="txt" data-a="uscita">${sure==='esco'?'Tocca ancora per uscire':'Esci'}</button></div>`}
+${miei.length?`<div class="stack casa">${miei.map(t=>`<button class="bt" data-a="vai" data-v="${E(t.id)}">${biglietto(`<h2>${E(t.nome)}</h2><span class="vai">Gioca</span>`,`<i style="width:58px">${PALLA}</i>`)}</button>`).join('')}</div>`:''}
+<div class="pic"${miei.length?'':' style="margin-top:0"'}><button data-a="nuovo">Nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div>
+${telefono()}<button class="txt" data-a="uscita">Esci</button></div>`}
+function conCod(){return `<div class="stack"><div class="card"><input id="e-cod" aria-label="Codice torneo" placeholder="Codice torneo" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></div><button class="go big" data-a="codice">Entra</button></div>`}
 function perso(){return '<div class="stack"><h2>Torneo non trovato</h2><p>Controlla il codice con chi ti ha invitato.</p></div>'}
 function invitato(){const t=T();return ME.p in t.acc?`<div class="stack"><h2>${E(t.nome)}</h2><p>L’organizzatore ti ha ritirato da questo torneo.</p></div>`
   :`<div class="stack"><div class="card" style="text-align:center;padding:30px 16px"><h2>${E(t.nome)}</h2><p>${eu(t.q)} a schedina</p></div><button class="go big" data-a="partecipa">Entra nel torneo</button></div>`}
@@ -271,8 +283,13 @@ function giornata(){
   const g=gs.find(x=>x.n===S.n)||gs.find(x=>!R[x.n].finita)||gs.at(-1),o=R[g.n],ch=chiusa(g);S.n=g.n;
   const e=o.vincitori[0],testo={vinta:`${o.vincitori.length>1?'Vincono':'Vince'} ${o.vincitori.map(nome).join(' e ')}<br>${o.segni?o.segni[e]+' segni 1X2':o.hits[e]+(o.hits[e]===1?' esatto':' esatti')}${o.vincitori.length>1?`, ${eu(o.parte)} a testa`:''}`,rinviata:'Nessun vincitore, si accumula',attesa:'Aspetta le giornate prima'}[o.stato]||(ch?'Si gioca':`Chiude ${quandoB(g.lock).replace(',',' alle')}`);
   return `<div class="stack">${biglietto(`<p>Montepremi</p><p class="num">${eu(o.pot)}</p><p>${o.stato==='vinta'?testo.split('<br>').map((x,k)=>k?E(x):`<strong>${E(x)}</strong>`).join('<br>'):E(testo)}</p>`,`<b>${g.n}ª</b>giornata${gs.length>1?`${freccia}<select id="sel-n" aria-label="Cambia giornata">${gs.map(x=>opt(x.n,x.n+'ª giornata',g.n)).join('')}</select>`:''}`)}
-${nuova}${ch?schedine(g,o):gioca(g)}</div>`;
+${ch?'':`<div id="cd" data-l="${+new Date(g.lock)}" role="timer" aria-label="Tempo per giocare">${['giorni','ore','min','sec'].map(x=>`<div><b>–</b>${x}</div>`).join('')}</div>`}${nuova}${ch?schedine(g,o):gioca(g)}</div>`;
 }
+// Conto alla rovescia fino alla chiusura: allo zero le schedine si chiudono da sole.
+function ticchetta(){const c=$('cd');if(!c)return;const d=Math.max(0,+c.dataset.l-Date.now()),x=Math.ceil(d/1e3);
+  [Math.floor(x/86400),Math.floor(x/3600)%24,Math.floor(x/60)%60,x%60].forEach((n,i)=>c.children[i].firstChild.textContent=i?String(n).padStart(2,'0'):n);c.classList.toggle('poco',d<36e5);
+  if(!d){c.removeAttribute('id');S.mod=null;ascolta();unisci();disegna()}}
+setInterval(ticchetta,1e3);
 const freccia='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 const scelta=(gs,g)=>gs.length>1?`<select id="sel-n" aria-label="Giornata" style="font-weight:800">${gs.map(x=>opt(x.n,x.n+'ª giornata',g.n)).join('')}</select>`:`<h2>${g.n}ª giornata</h2>`;
 // Il solo comando dell'organizzatore in questa pagina, quando non c'è una giornata aperta.
@@ -286,7 +303,7 @@ const doppie=d=>{const v=d.m.flatMap(m=>m.split('-'));return v.find((x,i)=>v.ind
 function gioca(g){
   const mia=X.s.find(s=>s.n===g.n&&s.p===S.me),pre=`p-${g.n}-${S.me}`,ferma=mia&&S.mod!==g.n;
   return `<section class="stack"><div class="card">${g.m.map((m,i)=>`<div class="mt">${team(m.split('-')[0])}${ferma?`<span class="sc">${String(mia.s[i]).split('-').map(x=>`<b>${E(x)}</b>`).join('')}</span>`:campi(pre,i,mia?.s[i])}${team(m.split('-')[1])}</div>`).join('')}</div>
-${ferma?`<button class="go big inv" data-a="modifica">Modifica schedina</button><button class="txt" data-a="cancella">${sure==='s'+g.n?'Tocca ancora per eliminarla':'Elimina schedina'}</button>`
+${ferma?`<button class="go big inv" data-a="modifica">Modifica schedina</button><button class="txt" data-a="cancella">Svuota schedina</button>`
 :`<button class="go big inv" data-a="salva">${mia?'Salva modifiche':'Gioca schedina'}<span id="conta"></span></button>${mia?'<button class="txt" data-a="lascia">Annulla</button>':''}`}</section>`;
 }
 function schedine(g,o){
@@ -298,35 +315,34 @@ function schedine(g,o){
   :ps.map(s=>`<section class="card" style="margin-bottom:12px"><div class="row sp" style="margin-bottom:10px"><div class="row">${avatar(nome(s.p),s.p)}<h3>${E(nome(s.p))}</h3></div><strong>${o.hits[s.p]} esatt${o.hits[s.p]===1?'o':'i'}</strong></div>${g.m.map((m,i)=>`<div class="pl${ok(s,i)?' hit':''}"><span>${E(m)}</span><b>${E(s.s[i])}</b></div>`).join('')}</section>`).join('')}</div>
 ${g.r.some(x=>!x)?'<button class="txt" data-a="aggiorna">Aggiorna i risultati</button>':''}`;
 }
-function classifica(){
-  const R=Object.values(calcola(GG(),X.s)),st=T().pl.map(p=>{const h=R.filter(o=>p.id in o.hits);return{p,g:h.length,e:h.reduce((a,o)=>a+o.hits[p.id],0),v:R.filter(o=>o.vincitori.includes(p.id)).length,s:R.reduce((a,o)=>a+(o.netto[p.id]||0),0)}}).filter(r=>r.g||!r.p.off).sort((a,b)=>b.e-a.e||b.v-a.v||b.s-a.s);
-  return `<div class="stack"><div class="card">${st.map((r,i)=>`<div class="li"><span class="pos">${i+1}</span>${avatar(r.p.nome,r.p.id)}<div><strong style="font-weight:800">${E(r.p.nome)}</strong><br><small class="mut">${r.v} vint${r.v===1?'a':'e'}, ${r.s>0?'+':''}${eu(r.s)}</small></div><span style="text-align:right"><span class="num" style="font-size:24px">${r.e}</span><br><small class="mut">esatt${r.e===1?'o':'i'}</small></span></div>`).join('')}</div></div>`;
-}
 const pagato=d=>X.p.some(p=>p.id===`${d.n}_${d.da}_${d.a}`&&p.c===d.c);
-function conti(){
-  const ds=Object.values(calcola(GG(),X.s)).flatMap(o=>o.debiti).sort((a,b)=>b.n-a.n),ap=ds.filter(d=>!pagato(d)),tot=k=>ap.filter(d=>d[k]===S.me).reduce((a,d)=>a+d.c,0);
-  const r=d=>{const ok=pagato(d),mio=d.a===S.me;return `<div class="debt${ok?' done':''}"><span><strong>${E(nome(d.da))}</strong> paga <strong>${E(nome(d.a))}</strong><br><small class="mut">${d.n}ª giornata</small></span><span class="num">${eu(d.c)}</span>${mio?`<label><input type="checkbox" id="pg-${E(d.n+'_'+d.da+'_'+d.a)}" data-paga="${E(JSON.stringify(d))}"${ok?' checked':''}>Ho ricevuto i soldi</label>`:`<small class="mut">${ok?'Pagamento confermato':'In attesa della conferma di '+E(nome(d.a))}</small>`}</div>`};
-  return `<div class="stack"><div class="two">${[['a','Devi ricevere'],['da','Devi dare']].map(([k,l])=>`<div class="card"><small class="mut">${l}</small><div class="num" style="font-size:30px">${eu(tot(k))}</div></div>`).join('')}</div>
-${ds.length?`<div class="card"><h3>Da saldare</h3>${ap.map(r).join('')||'<p class="mut" style="padding-top:8px">Tutto pagato.</p>'}</div>${ds.length>ap.length?`<div class="card"><h3>Già saldati</h3>${ds.filter(pagato).map(r).join('')}</div>`:''}`:''}</div>`;
+// Storico: una riga per giornata finita. Si apre per vedere esatti e pagamenti.
+function risultati(){
+  const R=calcola(GG(),X.s),fin=X.g.map(g=>g.n).filter(n=>R[n].finita).sort((a,b)=>b-a);
+  if(!fin.length)return '<div class="card">Qui trovi chi ha vinto ogni giornata.</div>';
+  return `<div class="card">${fin.map(n=>{const o=R[n],w=o.vincitori,id='d-'+n,pt=o.segni||o.hits;
+    return `<details class="ri" id="${id}"${F[id]?' open':''}><summary><span class="gn">${n}ª</span><div>${w.length?`<strong>${w.map(p=>E(nome(p))).join(' e ')}</strong><br><small class="mut">${pt[w[0]]} ${o.segni?'1-X-2':pt[w[0]]===1?'esatto':'esatti'}</small>`:`<strong>${o.stato==='attesa'?'In attesa':'Nessun vincitore'}</strong>`}</div><span class="num" style="font-size:22px">${eu(o.pot)}</span></summary>
+<div style="padding:8px 0 4px">${[...o.ps].sort((a,b)=>o.hits[b.p]-o.hits[a.p]).map(x=>`<div class="pl${w.includes(x.p)?' hit':''}"><span>${E(nome(x.p))}</span><b>${o.hits[x.p]}${o.segni?` esatti, ${o.segni[x.p]} segni`:o.hits[x.p]===1?' esatto':' esatti'}</b></div>`).join('')}${o.debiti.map(d=>{const ok=pagato(d);return `<div class="debt${ok?' done':''}"><span>${E(nome(d.da))} paga ${E(nome(d.a))}</span><span class="num">${eu(d.c)}</span>${d.a===S.me?`<label><input type="checkbox" id="pg-${E(d.n+'_'+d.da+'_'+d.a)}" data-paga="${E(JSON.stringify(d))}"${ok?' checked':''}>Ho ricevuto i soldi</label>`:`<small class="mut">${ok?'Pagato':'Da pagare'}</small>`}</div>`}).join('')}</div></details>`}).join('')}</div>`;
 }
 function gruppo(){
   const t=T(),o=org();
   return `<div class="stack"><a class="btn big" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a>
 <div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong></div>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>`).join('')}</div>
-<details class="card"><summary>Regole</summary><ul style="padding-top:12px"><li>${eu(t.q)} a schedina. Chi non gioca non paga.</li><li>Vince chi prende più risultati esatti${t.min>1?`, almeno ${t.min}`:''}. A pari merito si divide.</li><li>Se nessuno ne prende, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno vince, contano i segni 1X2.</li></ul></details>
+<div class="card row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div>
+<div class="card stack" style="gap:10px"><h3>Regole</h3><p>${eu(t.q)} a testa a giornata.</p><p>Vince chi indovina più risultati esatti. A pari merito si divide.</p><p>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</p><p>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</p></div>
 ${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}</div>`;
 }
 // Solo per l'organizzatore: risultati a mano, chiusura, giornate, giocatori, quota.
 function gestione(){
   const t=T(),gs=GG().sort((a,b)=>a.n-b.n),g=gs.find(x=>x.n===S.n)||gs.at(-1);if(g)S.n=g.n;
   return `<div class="stack">${g?`<div class="card stack">${scelta(gs,g)}${formGiornata(g,chiusa(g))}</div>`:''}${formNuova(gs)}
-${t.pl.length>1?`<div class="card stack"><h3>Giocatori</h3>${t.pl.filter(p=>p.id!==t.org).map(p=>`<div class="stack" style="gap:8px"><strong>${E(p.nome)}${p.off?' (ritirato)':''}</strong><div class="row">${p.id in t.acc?`<button data-a="azzera" data-v="${E(p.id)}">${sure==='z'+p.id?'Tocca ancora':'Azzera password'}</button>`:''}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></div></div>`).join('')}</div>`:''}
-<div class="card stack"><h3>Quota e regole</h3><label>Quota a giornata, in euro<input id="g-q" inputmode="decimal" value="${val('g-q',String(t.q/100).replace('.',','))}"></label><label>Esatti minimi per vincere<select id="g-min">${[1,2,3,4,5].map(n=>opt(n,n,F['g-min']??t.min)).join('')}</select></label><small class="mut">Vale per le giornate che apri da ora in poi.</small><button data-a="regole">Salva</button></div></div>`;
+${t.pl.length>1?`<div class="card stack"><h3>Giocatori</h3>${t.pl.filter(p=>p.id!==t.org).map(p=>`<div class="stack" style="gap:8px"><strong>${E(p.nome)}${p.off?' (ritirato)':''}</strong><div class="row">${p.id in t.acc?`<button data-a="azzera" data-v="${E(p.id)}">Azzera password</button>`:''}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></div></div>`).join('')}</div>`:''}
+<div class="card stack"><h3>Quota</h3><label>A giornata, in euro<input id="g-q" inputmode="decimal" value="${val('g-q',String(t.q/100).replace('.',','))}"></label><small class="mut">Vale per le giornate che apri da ora in poi.</small><button data-a="regole">Salva</button></div></div>`;
 }
 function formGiornata(g,ch){
   const pre='r-'+g.n;
   return `${ch?`<p class="mut">I risultati arrivano da soli. Qui li correggi a mano, o escludi una partita rinviata.</p><div>${g.m.map((m,i)=>`<div class="mt">${team(m.split('-')[0])}${campi(pre,i,g.r?.[i])}${team(m.split('-')[1])}<label style="grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:8px;min-height:40px"><input class="nc" type="checkbox" id="${pre}-${i}-x"${(F[`${pre}-${i}-x`]??g.r?.[i]==='x')?' checked':''}><small>Non conta</small></label></div>`).join('')}</div><button class="go" data-a="risultati">Salva risultati</button>`
-:S.cor==='g'&&COR?.n===g.n?`${editor(COR)}<button class="go" data-a="salvapartite">Salva partite</button><button class="txt" data-a="nonpartite">Annulla</button>`:`<p class="mut">Chiude ${quandoB(g.lock)}</p><button data-a="partite">Modifica partite e chiusura</button>`}<button data-a="elimina">${sure==='g'+g.n?'Tocca ancora per eliminare tutto':'Elimina giornata'}</button>`;
+:S.cor==='g'&&COR?.n===g.n?`${editor(COR)}<button class="go" data-a="salvapartite">Salva partite</button><button class="txt" data-a="nonpartite">Annulla</button>`:`<p class="mut">Chiude ${quandoB(g.lock)}</p><button data-a="partite">Modifica partite e chiusura</button>`}<button data-a="elimina">Elimina giornata</button>`;
 }
 function formNuova(gs){
   const lib=Object.keys(CAL).map(Number).filter(n=>!gs.some(g=>g.n===n));if(!lib.length)return'';
@@ -340,14 +356,16 @@ const G=()=>X.g.find(g=>g.n===S.n),nudo=({id,...d})=>d;
 const v=i=>$(i)?.value.trim()||'';
 const leggi=(pre,i)=>{const a=v(`${pre}-${i}-0`),b=v(`${pre}-${i}-1`);return /^\d+$/.test(a)&&/^\d+$/.test(b)?`${+a}-${+b}`:null};
 const A={
-  tab(x){S.tab=x;S.cor=null;scrollTo(0,0)},view(x){S.view=x},nuovo(){S.nuovo=true},annulla(){S.nuovo=false},
-  // un passo indietro: dalla gestione al gruppo, da tutto il resto alla home
-  indietro(){if(S.pag)A.pag('');else if(S.nuovo)S.nuovo=false;else if(S.tab==='a'&&S.me){S.tab='r';scrollTo(0,0)}else A.casa()},
+  tab(x){S.tab=x;S.cor=null;scrollTo(0,0)},view(x){S.view=x},nuovo(){S.nuovo='t'},conCodice(){S.nuovo='c'},
+  si(){chiudiDlg(true)},no(){chiudiDlg(false)},
+  // indietro: da ogni pagina del torneo alla giornata, dalla giornata alla home
+  indietro(){if(S.pag)A.pag('');else if(S.nuovo)S.nuovo=false;else if(S.me&&S.tab!=='g')A.tab('g');else A.casa()},
   torna(){if(history.state?.d)history.back();else A.indietro()},
-  async cod(){try{await navigator.clipboard.writeText(S.tid);dire('Codice copiato')}catch{dire('Codice: '+S.tid)}},
+  home(){if(history.state?.d){versoHome=true;history.back()}else A.casa()},
+    async cod(){try{await navigator.clipboard.writeText(S.tid);dire('Codice copiato')}catch{dire('Codice: '+S.tid)}},
   pag(x){S.pag=x;PW='';vedi=false},vai(x){S.tab='g';apriTorneo(x)},  casa(){S.nuovo=false;S.tab='g';try{localStorage.removeItem('torneo')}catch{}history.replaceState(history.state,'',location.pathname);apriTorneo(null)},
-  codice(){const c=v('e-cod').toLowerCase();if(!/^[a-z0-9]{8}$/.test(c))return dire('Il codice ha 8 lettere e numeri.');delete F['e-cod'];apriTorneo(c)},
-  async uscita(){if(sure!=='esco'){sure='esco';return}sure='';A.casa();S.pag='';await fb.signOut(fb.auth)},
+  codice(){const c=v('e-cod').toLowerCase();if(!/^[a-z0-9]{8}$/.test(c))return dire('Il codice ha 8 lettere e numeri.');delete F['e-cod'];S.nuovo=false;apriTorneo(c)},
+  async uscita(){if(!await chiedi('Sei sicuro di voler uscire dall’account?'))return;A.casa();S.pag='';await fb.signOut(fb.auth)},
   async registra(){await A.entra(true)},async accedi(){await A.entra(false)},
   async entra(nuovo){
     const n=v('a-nick'),p=codice(n);
@@ -366,7 +384,7 @@ const A={
     try{await b.commit();S.tab='g'}catch{dire('Non sono riuscito a farti entrare. Riprova.')}},
   vedi(){vedi=!vedi},
   async installa(){const i=installa;installa=null;i.prompt();await i.userChoice},
-  async azzera(p){if(sure!=='z'+p){sure='z'+p;return}sure='';
+  async azzera(p){if(!await chiedi(`Sei sicuro di voler azzerare la password di ${nome(p)}?`))return;
     try{const r=fb.doc(fb.db,'utenti/'+p),d=await fb.getDoc(r);await fb.updateDoc(r,{ver:d.data().ver+1,via:S.tid});dire(`Fatto. ${nome(p)} tocca “Registrati” e usa lo stesso nickname con una nuova password.`)}
     catch{dire('Non riesco ad azzerare la password. Riprova.')}},
   async crea(){
@@ -403,18 +421,20 @@ const A={
   async salva(){const g=G(),pre=`p-${g.n}-${S.me}`;if(chiusa(g))return dire('Schedine chiuse: il tempo è scaduto.');
     const s=g.m.map((_,i)=>leggi(pre,i));const m=s.filter(z=>!z).length;if(m)return dire(m===1?'Manca un risultato.':`Mancano ${m} risultati.`);
     if(await put(`${base()}/schedine/${g.n}_${S.me}`,{n:g.n,p:S.me,s})){pulisci(pre+'-');S.mod=null;scrollTo(0,0);dire('Schedina salvata')}},
-  async cancella(){const g=G();if(sure!=='s'+g.n){sure='s'+g.n;return}sure='';if(await put(`${base()}/schedine/${g.n}_${S.me}`,null)){pulisci(`p-${g.n}-`);S.mod=null;dire('Schedina eliminata')}},
+  async cancella(){const g=G();if(!await chiedi('Sei sicuro di voler svuotare la schedina?'))return;if(await put(`${base()}/schedine/${g.n}_${S.me}`,null)){pulisci(`p-${g.n}-`);S.mod=null;dire('Schedina svuotata')}},
   async risultati(){const g=G(),pre='r-'+g.n,r=g.m.map((_,i)=>$(`${pre}-${i}-x`).checked?'x':leggi(pre,i)||'');if(await put(`${base()}/giornate/${g.n}`,{...nudo(g),r})){pulisci(pre+'-');dire('Risultati salvati')}},
-  async elimina(){const g=G();if(sure!=='g'+g.n){sure='g'+g.n;return}sure='';for(const s of X.s.filter(s=>s.n===g.n))if(!await put(`${base()}/schedine/${s.id}`,null))return;for(const p of X.p.filter(p=>p.id.startsWith(g.n+'_')))await put(`${base()}/pagati/${p.id}`,null);if(await put(`${base()}/giornate/${g.n}`,null))S.n=null},
+  async elimina(){const g=G();if(!await chiedi(`Sei sicuro di voler eliminare la ${g.n}ª giornata con tutte le schedine?`))return;for(const s of X.s.filter(s=>s.n===g.n))if(!await put(`${base()}/schedine/${s.id}`,null))return;for(const p of X.p.filter(p=>p.id.startsWith(g.n+'_')))await put(`${base()}/pagati/${p.id}`,null);if(await put(`${base()}/giornate/${g.n}`,null))S.n=null},
   async off(x){const t=T();const off=!t.pl.find(p=>p.id===x).off,fuori={...t.fuori};if(off)fuori[x]=true;else delete fuori[x];await put(base(),{...nudo(t),fuori,pl:t.pl.map(p=>p.id===x?{...p,off}:p)})},
-  async regole(){const q=euro(v('g-q'));if(q===null)return dire('Quota non valida.');if(await put(base(),{...nudo(T()),q,min:+v('g-min')})){pulisci('g-');dire('Regole salvate')}},
+  async regole(){const q=euro(v('g-q'));if(q===null)return dire('Quota non valida.');if(await put(base(),{...nudo(T()),q,min:1})){pulisci('g-');dire('Quota salvata')}},
 
 };
-addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(!['elimina','azzera','uscita','cancella'].includes(b.dataset.a))sure='';b.disabled=true;try{await A[b.dataset.a](b.dataset.v)}finally{b.disabled=false;disegna()}});
+addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;b.disabled=true;try{await A[b.dataset.a](b.dataset.v)}finally{b.disabled=false;disegna()}});
 addEventListener('input',e=>{const t=e.target;if('pin' in t.dataset){PW=t.value;return}if(!t.id||t.dataset.paga||t.id.startsWith('sel-'))return;
   if('sc' in t.dataset){t.value=t.value.replace(/\D/g,'');if(t.value){const a=[...document.querySelectorAll('[data-sc]')],n=a[a.indexOf(t)+1];if(n&&n.id.split('-')[0]===t.id.split('-')[0])setTimeout(()=>{n.focus();n.select()})}}
   F[t.id]=t.type==='checkbox'?t.checked:t.value;conta()});
-addEventListener('popstate',()=>{A.indietro();disegna()});
+$('dlg').addEventListener('cancel',e=>{e.preventDefault();chiudiDlg(false)});
+let versoHome=false;addEventListener('toggle',e=>{if(/^d-/.test(e.target.id))F[e.target.id]=e.target.open},true);
+addEventListener('popstate',()=>{if(risposta)chiudiDlg(false);if(versoHome){versoHome=false;A.casa()}else A.indietro();disegna()});
 addEventListener('change',async e=>{const t=e.target,x=t.value;
   if(t.dataset.ed){const d=S.cor==='pre'?PRE:COR,[c,i]=t.dataset.ed.split('-'),ora=x?+new Date(x):0;if(!d)return;
     if(c==='l')d.l=ora;else if(c==='k'){const prima=Math.min(...d.k.filter(Boolean));d.k[i]=ora;if(d.l===prima||!d.l){d.l=Math.min(...d.k.filter(Boolean));if(!isFinite(d.l))d.l=0;const f=document.querySelector('[data-ed=l]');if(f)f.value=d.l?loc(d.l):''}}
