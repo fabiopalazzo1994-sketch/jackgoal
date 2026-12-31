@@ -50,6 +50,7 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 #rit-q{position:relative;width:min(280px,100%);aspect-ratio:1;margin:0 auto 14px;border-radius:18px;overflow:hidden;touch-action:none;cursor:grab;background:var(--soft)}#rit canvas{width:100%;height:100%;display:block;pointer-events:none}#rit-q::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px #2a2150a6,inset 0 0 0 3px #fff;pointer-events:none}#rit-z{width:100%;padding:0;margin-bottom:14px;background:none;accent-color:var(--vio)}
 .li.cla{gap:8px}
 .apri summary{align-items:center;font-size:18px;font-weight:800;min-height:32px}.apri summary::after{display:none}.apri summary svg{transform:rotate(90deg);transition:transform .15s}.apri[open] summary svg{transform:rotate(-90deg)}.apri>div{padding-top:14px}
+#agg{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;font-weight:700;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px}#agg[hidden]{display:none}#agg button{background:var(--gia);color:var(--ink);min-height:44px;padding:8px 16px}
 /* conto alla rovescia */
 #cd{background:var(--card);border-radius:22px;padding:14px 16px;text-align:center;font-size:clamp(24px,8vw,32px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}#cd.poco{color:#c8321f}
 /* home */
@@ -91,6 +92,7 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}summary::after{content:"+";font-size:22px;line-height:1;color:var(--mut)}details[open] summary::after{content:"–"}summary::-webkit-details-marker{display:none}
 ul,ol{margin:0;padding-left:20px;display:grid;gap:6px}
 </style>
+<div id="agg" role="status" hidden><span>C’è un aggiornamento</span><button data-a="aggiornaApp">Installa aggiornamento</button></div>
 <header><div class="w" id="top"></div></header>
 <main><div class="w" id="app"><p>Un attimo…</p></div></main>
 <nav id="nav" hidden><div class="w"></div></nav>
@@ -247,6 +249,7 @@ function disegna(){
   if(ready&&ME?.nome&&!S.tid&&!S.nuovo&&!S.pro&&!S.scelta&&miei?.length)return apriTorneo(miei[0].id);
   // Il codice va scritto a mano: un link non basta per entrare nel torneo di altri.
   if(ready&&ME?.nome&&S.tid&&T()&&!S.me&&!(ME.p in T().acc)&&S.cod!==S.tid){S.nuovo=false;S.scelta=true;try{localStorage.removeItem('torneo')}catch{}apriTorneo(null);S.nuovo='c';dire('Per entrare in un torneo serve il codice.');return disegna()}
+  mostraAgg();
   stale=false;const t=T(),y=scrollY,dentro=!!(t&&S.me&&ME?.nome&&!S.nuovo),fuori=!ready||!ME,sotto=!fuori&&!!(S.pro||S.nuovo||(S.tid&&t!==undefined&&!S.me)||(S.tid&&!t)),passo=fuori?!!S.pag:sotto||(dentro&&S.tab!=='g');
   if(ready){if(passo&&!history.state?.d)history.pushState({d:1},'');else if(!passo&&history.state?.d&&!ignora){ignora=true;history.back()}}
   $('nav').hidden=!dentro;
@@ -427,6 +430,14 @@ let rinnovato=null;
 async function rinnova(){const a=MIO?.avvisi,d=disp();if(!a?.disp?.[d]||rinnovato===ME.p||!puoNotif()||Notification.permission!=='granted')return;rinnovato=ME.p;
   try{const g=await gettone();if(g!==MIO?.avvisi?.disp?.[d])await mio('avvisi',{...avv(),disp:{...MIO.avvisi.disp,[d]:g}})}catch{}}
 async function staccaTelefono(){const a=MIO?.avvisi;rinnovato=null;if(!a?.disp?.[disp()])return;const x={...a.disp};delete x[disp()];try{await fb.setDoc(fb.doc(fb.db,`utenti/${ME.p}/mio/avvisi`),{...a,disp:x})}catch{}}
+// ---------- Aggiornamenti dell'app ----------
+// versione.json viene pubblicato insieme all'app: se il numero è più alto del nostro, questa copia è vecchia.
+const VERSIONE=21;let nuovaVersione=false,controllo=0;
+async function cercaAggiornamento(){if(nuovaVersione||Date.now()-controllo<6e4)return;controllo=Date.now();
+  try{const r=await fetch('versione.json',{cache:'no-store'});if(r.ok&&(await r.json()).v>VERSIONE){nuovaVersione=true;mostraAgg()}}catch{}}
+const mostraAgg=()=>{$('agg').hidden=!nuovaVersione||!!S.mod}; // mai mentre si sta modificando una schedina
+setInterval(()=>{if(!document.hidden)cercaAggiornamento()},5*6e4);
+addEventListener('visibilitychange',()=>{if(!document.hidden)cercaAggiornamento()});
 // ---------- Comandi ----------
 const pulisci=p=>{for(const k in F)if(k.startsWith(p))delete F[k]};
 const erroreAccesso=e=>({'auth/email-already-in-use':'Questo nickname è già preso. Se è il tuo, torna indietro e tocca Accedi.','auth/invalid-credential':'Nickname o password sbagliati.','auth/weak-password':'La password deve avere almeno 6 caratteri.','auth/too-many-requests':'Troppi tentativi: aspetta qualche minuto.','auth/network-request-failed':'Sei senza connessione.','auth/operation-not-allowed':'Accesso non ancora attivo su Firebase: manca un passaggio della pubblicazione.'}[e.code]||'Accesso non riuscito. Riprova.');
@@ -470,6 +481,9 @@ const A={
     b.set(fb.doc(fb.db,`utenti/${ME.p}/tornei/${t.id}`),{nome:t.nome,il:Date.now()});
     try{await b.commit();S.tab='g'}catch{dire('Non sono riuscito a farti entrare. Riprova.')}},
   vedi(){vedi=!vedi},
+  // I pronostici scritti e non ancora giocati si ritrovano dopo l'aggiornamento.
+  aggiornaApp(){try{sessionStorage.setItem('bozza',JSON.stringify(Object.fromEntries(Object.entries(F).filter(([k])=>k.startsWith('p-')))))}catch{}
+    $('agg').innerHTML='<span>Aggiorno…</span>';location.reload()},
   async installa(){const i=installa;installa=null;i.prompt();await i.userChoice},
   async azzera(p){if(!await chiedi(`Sei sicuro di voler azzerare la password di ${nome(p)}?`))return;
     try{const r=fb.doc(fb.db,'utenti/'+p),d=await fb.getDoc(r);await fb.updateDoc(r,{ver:d.data().ver+1,via:S.tid});dire(`Fatto. ${nome(p)} tocca “Registrati” e usa lo stesso nickname con una nuova password.`)}
@@ -565,7 +579,8 @@ async function avvia(){
     utenteCambiato(u);
   });
 }
-avvia();
+try{Object.assign(F,JSON.parse(sessionStorage.getItem('bozza')||'{}'));sessionStorage.removeItem('bozza')}catch{}
+avvia();cercaAggiornamento();
 if(location.hostname==='127.0.0.1')window.__t={calcola,CAL};
 }
 </script></body></html>
