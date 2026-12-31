@@ -88,12 +88,11 @@ const KO={17:"2027-01-02T12:30+01:00",18:"2027-01-05T18:30+01:00",19:"2027-01-09
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const eu=c=>(c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const loc=d=>{const x=new Date(d);if(isNaN(x))return'';return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
-const quando=d=>new Date(d).toLocaleString('it-IT',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}).replace(' alle ore',' alle');
 const isScore=s=>/^\d+-\d+$/.test(s||'');
 const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 
 // S = dove sono nell'app, F = quello che è scritto nei campi, X = i dati del torneo
-let S={tab:'g',tid:null,n:null,view:'m',me:null,who:null,nuovo:false,pag:''},F={},X={t:[],g:[],s:[],p:[]};
+let S={tab:'g',tid:null,n:null,view:'m',me:null,mod:null,cor:null,nuovo:false,pag:''},F={},X={t:[],g:[],s:[],p:[]};
 let fb=null,ready=false,late=false,sure='',stale=false,creando=false,installa=null;
 
 // ---------- Regole del gioco ----------
@@ -161,7 +160,7 @@ let stopT=null,stopG=[],giri={};
 const stopGiro=n=>{for(const k of ['a','b','c'])giri[n]?.[k]?.();delete giri[n]};
 function stopDati(){stopG.forEach(f=>f());stopG=[];Object.keys(giri).forEach(stopGiro);X.g=[];X.s=[];X.p=[]}
 function apriTorneo(id){
-  stopT?.();stopT=null;stopDati();S.tid=id;S.n=S.who=S.me=null;X.t=[];ready=!id;
+  stopT?.();stopT=null;stopDati();S.tid=id;S.n=S.mod=S.cor=S.me=null;X.t=[];ready=!id;
   if(!id)return disegna();
   mem('torneo',id);history.replaceState(history.state,'',location.pathname+'?t='+id);
   stopT=fb.onSnapshot(fb.doc(fb.db,'tornei/'+id),d=>{ready=true;X.t=d.exists()?[{...d.data(),id}]:[];identifica()},()=>{ready=true;agg()});
