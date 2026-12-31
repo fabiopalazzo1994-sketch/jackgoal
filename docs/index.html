@@ -47,6 +47,8 @@ nav button[aria-current=true]{color:var(--ink);font-weight:700}nav button svg{bo
 .mad{border-left:3px dashed #c4951280;display:grid;place-content:center;justify-items:center;text-align:center;position:relative;padding:0!important}
 .mad b{font-size:32px;font-weight:800;line-height:1.1}.mad select{position:absolute;inset:0;height:100%;opacity:0}
 dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(100vw - 32px));color:inherit;text-align:center;font-size:18px;font-weight:700}dialog::backdrop{background:#2a215099}dialog p{margin-bottom:20px}dialog button:not(.go){background:var(--soft)}
+#rit-q{position:relative;width:min(280px,100%);aspect-ratio:1;margin:0 auto 14px;border-radius:18px;overflow:hidden;touch-action:none;cursor:grab;background:var(--soft)}#rit canvas{width:100%;height:100%;display:block;pointer-events:none}#rit-q::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px #2a2150a6,inset 0 0 0 3px #fff;pointer-events:none}#rit-z{width:100%;padding:0;margin-bottom:14px;background:none;accent-color:var(--vio)}
+.apri summary{align-items:center;font-size:18px;font-weight:800;min-height:32px}.apri summary::after{display:none}.apri summary svg{transform:rotate(90deg);transition:transform .15s}.apri[open] summary svg{transform:rotate(-90deg)}.apri>div{padding-top:14px}
 /* conto alla rovescia */
 #cd{background:var(--card);border-radius:22px;padding:14px 16px;text-align:center;font-size:clamp(24px,8vw,32px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}#cd.poco{color:#c8321f}
 /* home */
@@ -92,6 +94,7 @@ ul,ol{margin:0;padding-left:20px;display:grid;gap:6px}
 <main><div class="w" id="app"><p>Un attimo…</p></div></main>
 <nav id="nav" hidden><div class="w"></div></nav>
 <dialog id="dlg" aria-labelledby="dlg-t"><p id="dlg-t"></p><div class="two"><button data-a="no">No</button><button class="go" data-a="si">Sì</button></div></dialog>
+<dialog id="rit" aria-labelledby="rit-t"><p id="rit-t">Ritaglia l’immagine</p><div id="rit-q"><canvas width="600" height="600"></canvas></div><input id="rit-z" type="range" min="1" max="4" step="0.01" aria-label="Ingrandisci"><div class="two"><button data-a="noRit">Annulla</button><button class="go" data-a="siRit">Salva</button></div></dialog>
 <div id="msg" role="status" hidden></div>
 <script type="module">
 import {partite} from './espn.js';
@@ -278,12 +281,12 @@ function notifiche(){
   if(!puoNotif())return `<div class="card">${IOS&&!inApp()?'Su iPhone le notifiche funzionano solo con l’app nella schermata Home. Apri questa pagina con Safari, tocca Condividi e poi “Aggiungi alla schermata Home”.':'Questo telefono non riceve notifiche dalle app web.'}</div>`;
   const a=avv(),qui=Notification.permission==='granted'&&a.disp?.[disp()],acceso=a.nuova||a.promemoria||a.esatto||a.finale,
     sw=(k,l,d)=>`<label class="sw2"><span>${l}<small>${d}</small></span><input type="checkbox" role="switch" id="sw-${k}" data-avv="${k}"${a[k]?' checked':''}></label>`;
-  return `<div class="stack">${Notification.permission==='denied'?'<div class="card"><strong>Le notifiche sono bloccate su questo telefono.</strong><p>Apri le impostazioni del telefono, cerca Jackgoal (o Chrome) tra le app, tocca Notifiche e attivale.</p></div>':acceso&&!qui?'<button class="go big" data-a="attiva">Attiva su questo telefono</button>':''}
-<div class="card">${sw('nuova','Nuova giornata','Quando si può giocare')}</div>
-<div class="card stack">${sw('promemoria','Promemoria','Se non hai ancora giocato la schedina')}${a.promemoria?`<p class="mut">Quanto prima della chiusura. Puoi sceglierne più di uno.</p><div class="ore">${ORE.map(o=>`<button data-a="ora" data-v="${o}" aria-pressed="${a.ore.includes(o)}">${o===1?'1 ora':o+' ore'}</button>`).join('')}</div>`:''}</div>
-<div class="card">${sw('esatto','Risultato esatto','Quando ne indovini uno, appena finisce la partita')}</div>
-<div class="card">${sw('finale','Chi ha vinto','A fine giornata')}</div>
-${qui&&acceso?'<button data-a="provaNotifica">Invia una notifica di prova</button>':''}</div>`}
+  return `<div class="stack">${Notification.permission==='denied'?`<div class="card stack"><h3>Le notifiche sono bloccate</h3>${inApp()?IOS?'<ol><li>Apri Impostazioni e tocca Notifiche.</li><li>Tocca Jackgoal.</li><li>Accendi “Consenti notifiche” e torna qui.</li></ol>':'<ol><li>Vai alla schermata Home del telefono.</li><li>Tieni premuta l’icona di Jackgoal.</li><li>Tocca “Info app” o la “i”.</li><li>Tocca “Notifiche”, accendile e torna qui.</li></ol>':'<ol><li>In alto, a sinistra dell’indirizzo del sito, tocca l’icona con le due lineette (o il lucchetto).</li><li>Tocca “Autorizzazioni”.</li><li>Accendi “Notifiche” e torna qui.</li></ol>'}</div>`:acceso&&!qui?'<button class="go big" data-a="attiva">Attiva le notifiche su questo telefono</button>':''}
+<div class="card">${sw('nuova','Apertura di una nuova giornata','Ti avvisa quando l’organizzatore apre una giornata e puoi compilare la schedina.')}</div>
+<div class="card stack">${sw('promemoria','Promemoria per giocare la schedina','Ti ricorda di compilare la schedina prima che scada il tempo. Se l’hai già giocata, non ti arriva.')}${a.promemoria?`<p class="mut">Quanto tempo prima della scadenza vuoi essere avvisato? Puoi scegliere più orari.</p><div class="ore">${ORE.map(o=>`<button data-a="ora" data-v="${o}" aria-pressed="${a.ore.includes(o)}">${o===1?'1 ora':o+' ore'}</button>`).join('')}</div>`:''}</div>
+<div class="card">${sw('esatto','Risultato esatto indovinato','Ti avvisa appena finisce una partita di cui hai indovinato il risultato esatto.')}</div>
+<div class="card">${sw('finale','Vincitore della giornata','Quando sono finite tutte le partite, ti dice chi ha vinto e di quanto era il montepremi.')}</div>
+${qui&&acceso?'<button data-a="provaNotifica">Fai una prova: inviami una notifica</button>':''}</div>`}
 function conCod(){return `<div class="stack"><div class="card"><input id="e-cod" aria-label="Codice torneo" placeholder="Codice torneo" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></div><button class="go big" data-a="codice">Entra</button></div>`}
 function perso(){return '<div class="stack"><h2>Torneo non trovato</h2><p>Controlla il codice con chi ti ha invitato.</p></div>'}
 function invitato(){const t=T();return ME.p in t.acc?`<div class="stack"><h2>${E(t.nome)}</h2><p>L’organizzatore ti ha ritirato da questo torneo.</p></div>`
@@ -353,9 +356,10 @@ function numeri(R,p){const o=Object.values(R),somma=f=>o.reduce((a,x)=>a+(f(x)||
   return `<div class="st"><span>${IC[0]}${somma(x=>x.vincitori.includes(p))}</span><span>${IC[1]}${somma(x=>x.hits[p])}</span><span>${IC[2]}${eu(somma(x=>x.vinto[p]))}</span></div>`}
 function gruppo(){
   const t=T(),o=org(),R=calcola(GG(),X.s);
-  return `<div class="stack"><div class="card">${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> Gli importi delle vincite sono indicati al lordo delle quote versate.</p></div></div>
+  const apri=(id,l,x)=>`<details class="card apri" id="d-${id}"${F['d-'+id]?' open':''}><summary>${l}${chev}</summary><div>${x}</div></details>`;
+  return `<div class="stack">${apri('gio','Giocatori',`${t.pl.filter(p=>!p.off).map(p=>`<div class="li">${avatar(p.nome,p.id)}<div><strong>${E(p.nome)}</strong>${p.id===t.org?'<small class="mut">Organizzatore</small>':''}</div>${numeri(R,p.id)}</div>`).join('')}<div class="leg">${['Giornate vinte','Risultati esatti','Euro vinti'].map((l,i)=>`<span>${IC[i]}${l}</span>`).join('')}<p><strong style="display:inline">NB:</strong> Gli importi delle vincite sono indicati al lordo delle quote versate.</p></div>`)}
+${apri('reg','Regole',`<ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol>`)}
 <div class="card stack"><div class="row sp"><div><small class="mut">Codice torneo</small><p class="num" style="font-size:26px;letter-spacing:.04em">${E(S.tid)}</p></div><button data-a="cod">Copia</button></div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invito())}">Invita su WhatsApp</a></div>
-<div class="card stack" style="gap:10px"><h3>Regole</h3><ol><li>${eu(t.q)} a testa a giornata.</li><li>Vince chi indovina più risultati esatti. A pari merito si divide.</li><li>Se nessuno indovina un risultato esatto, il montepremi passa alla giornata dopo.</li><li>All’ultima giornata, se nessuno indovina almeno un risultato esatto, vince chi azzecca più pronostici 1-X-2.</li></ol></div>
 ${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}
 ${(miei||[]).length>1?`<div class="card voci">${miei.filter(m=>m.id!==t.id).map(m=>`<button data-a="vai" data-v="${E(m.id)}"><span>${E(m.nome)}</span>${chev}</button>`).join('')}</div>`:''}
 <div class="pic" style="margin-top:20px"><button data-a="nuovo">Nuovo torneo</button><button data-a="conCodice">Entra con codice</button></div></div>`;
@@ -380,17 +384,32 @@ function formNuova(gs){
 // ---------- Foto e notifiche ----------
 async function mio(k,d){const r=fb.doc(fb.db,`utenti/${ME.p}/mio/${k}`);if(!navigator.onLine){dire('Sei senza connessione: non ho salvato.');return false}
   try{await (d?fb.setDoc(r,d):fb.deleteDoc(r));return true}catch{dire('Non riesco a salvare. Riprova.');return false}}
-// Ritaglia al centro e riduce: pochi kB, così sta nel database gratuito.
-async function salvaFoto(file){
-  try{const b=await createImageBitmap(file),l=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=240;
-    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(b,(b.width-l)/2,(b.height-l)/2,l,l,0,0,240,240);
-    if(await mio('foto',{f:c.toDataURL('image/jpeg',.82)}))dire('Immagine salvata')}
-  catch{dire('Non riesco ad aprire questa immagine: provane un’altra.')}disegna()}
+// Ritaglio: si sposta col dito, si ingrandisce con due dita o con la barra. C = immagine, ingrandimento, centro (in punti dell'immagine).
+let C=null;
+const lato=()=>Math.min(C.b.width,C.b.height)/C.z; // quanta immagine entra nel quadrato
+function disegnaRit(c=$('rit').querySelector('canvas')){const l=lato(),m=l/2;C.x=Math.min(C.b.width-m,Math.max(m,C.x));C.y=Math.min(C.b.height-m,Math.max(m,C.y));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(C.b,C.x-m,C.y-m,l,l,0,0,c.width,c.height)}
+function zoom(z){C.z=Math.min(4,Math.max(1,z));$('rit-z').value=C.z;disegnaRit()}
+async function apriRit(file){
+  try{let b=await createImageBitmap(file);const k=1600/Math.max(b.width,b.height); // le foto enormi si riducono, così il ritaglio resta fluido
+    if(k<1){const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(b,0,0,c.width,c.height);b=c}
+    C={b,z:1,x:b.width/2,y:b.height/2};$('rit-z').value=1;$('rit').showModal();disegnaRit()}
+  catch{dire('Non riesco ad aprire questa immagine: provane un’altra.')}}
+function chiudiRit(){$('rit').close();C=null}
+{const q=$('rit-q'),dita=new Map,dist=()=>{const [a,b]=[...dita.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+q.addEventListener('pointerdown',e=>{q.setPointerCapture(e.pointerId);dita.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+q.addEventListener('pointermove',e=>{const p=dita.get(e.pointerId);if(!p||!C)return;const n={x:e.clientX,y:e.clientY},prima=dita.size===2?dist():0,k=lato()/q.clientWidth/dita.size;
+  C.x-=(n.x-p.x)*k;C.y-=(n.y-p.y)*k;dita.set(e.pointerId,n);if(prima)zoom(C.z*dist()/prima);else disegnaRit()});
+for(const t of ['pointerup','pointercancel'])q.addEventListener(t,e=>dita.delete(e.pointerId));
+q.addEventListener('wheel',e=>{e.preventDefault();if(C)zoom(C.z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+$('rit-z').addEventListener('input',e=>{e.stopPropagation();if(C)zoom(+e.target.value)});
+$('rit').addEventListener('cancel',e=>{e.preventDefault();chiudiRit()})}
 let FM=null;
 async function gettone(){FM??=await import('https://www.gstatic.com/firebasejs/12.15.0/firebase-messaging.js');
   return FM.getToken(FM.getMessaging(fb.app),{serviceWorkerRegistration:await navigator.serviceWorker.ready})}
 async function registraTelefono(cambia={}){
-  if(await Notification.requestPermission()!=='granted'){dire('Senza il permesso le notifiche non possono arrivare.');return false}
+  if(Notification.permission==='default'&&!await chiedi('Vuoi ricevere le notifiche? Tocca Sì e poi “Consenti” nella finestra del telefono.'))return false;
+  if(await Notification.requestPermission()!=='granted'){dire('Le notifiche sono bloccate: segui i passaggi in alto.');scrollTo(0,0);return false}
   try{const g=await gettone(),a=avv();return await mio('avvisi',{...a,...cambia,disp:{...a.disp,[disp()]:g}})}
   catch{dire('Questo telefono non riesce ad attivare le notifiche. Riprova.');return false}}
 // All'apertura si controlla che l'indirizzo di questo telefono sia ancora quello giusto.
@@ -413,7 +432,9 @@ const A={
   indietro(){if(S.pag)A.pag('');else if(S.pro)S.pro=S.pro==='p'?'':'p';else if(S.nuovo)S.nuovo=false;else if(S.me&&S.tab!=='g')A.tab('g');else if(S.tid&&!S.me)A.casa()},
   torna(){if(history.state?.d)history.back();else A.indietro()},
   pro(x){S.pro=x;scrollTo(0,0)},
-  scegliFoto(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&salvaFoto(i.files[0]);i.click()},
+  scegliFoto(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&apriRit(i.files[0]);i.click()},
+  noRit(){chiudiRit()},
+  async siRit(){const c=document.createElement('canvas');c.width=c.height=240;disegnaRit(c);if(await mio('foto',{f:c.toDataURL('image/jpeg',.82)})){chiudiRit();dire('Immagine salvata')}},
   async viaFoto(){if(await chiedi('Sei sicuro di voler rimuovere l’immagine del profilo?')&&await mio('foto',null)){for(const t of miei||[])fb.deleteDoc(fb.doc(fb.db,`tornei/${t.id}/foto/${ME.p}`)).catch(()=>{});dire('Immagine rimossa')}},
   async attiva(){await registraTelefono()},
   async ora(x){const a=avv(),o=+x,ore=a.ore.includes(o)?a.ore.filter(y=>y!==o):[...a.ore,o].sort((p,q)=>p-q);if(!ore.length)return dire('Scegli almeno un orario, o spegni il promemoria.');await mio('avvisi',{...a,ore})},
@@ -504,7 +525,7 @@ addEventListener('input',e=>{const t=e.target;if('pin' in t.dataset){PW=t.value;
   F[t.id]=t.type==='checkbox'?t.checked:t.value;conta()});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();chiudiDlg(false)});
 addEventListener('toggle',e=>{if(/^d-/.test(e.target.id))F[e.target.id]=e.target.open},true);
-addEventListener('popstate',()=>{if(ignora){ignora=false;if(S.tid)history.replaceState(history.state,'',location.pathname+'?t='+S.tid);return disegna()}if(risposta)chiudiDlg(false);A.indietro();disegna()});
+addEventListener('popstate',()=>{if(ignora){ignora=false;if(S.tid)history.replaceState(history.state,'',location.pathname+'?t='+S.tid);return disegna()}if($('rit').open){chiudiRit();return disegna()}if(risposta)chiudiDlg(false);A.indietro();disegna()});
 addEventListener('change',async e=>{const t=e.target,x=t.value;
   if(t.dataset.avv){const c={[t.dataset.avv]:t.checked},a=avv();t.disabled=true;if(t.checked&&!(Notification.permission==='granted'&&a.disp?.[disp()]))await registraTelefono(c);else await mio('avvisi',{...a,...c});t.disabled=false;t.blur();return disegna()}
   if(t.dataset.ed){const d=S.cor==='pre'?PRE:COR,[c,i]=t.dataset.ed.split('-'),ora=x?+new Date(x):0;if(!d)return;
@@ -513,7 +534,7 @@ addEventListener('change',async e=>{const t=e.target,x=t.value;
   if(t.id==="sel-n"){S.n=+x;scrollTo(0,0)}else if(t.id==='n-n'){const n=+x;PRE=n?{n,m:CAL[n].split(','),k:Array(10).fill(0),l:KO[n]?+new Date(KO[n]):0}:null}else return;
   t.blur();disegna()});
 setInterval(()=>{const live=Object.values(LV).some(g=>Object.values(g).some(e=>e.s==='live'));if(Date.now()-letto>(live?6e4:3e5)){letto=Date.now();risultatiLive()}},15e3);
-addEventListener('visibilitychange',()=>{if(!document.hidden)letto=0});
+addEventListener('visibilitychange',()=>{if(document.hidden)return;letto=0;if(S.pro==='n'){const a=avv();if(Notification.permission==='granted'&&(a.nuova||a.promemoria||a.esatto||a.finale)&&!a.disp?.[disp()])registraTelefono().then(disegna);disegna()}});
 let era='';setInterval(()=>{if(S.me)ascolta();const k=X.g.filter(chiusa).map(g=>g.n).join();if(k!==era){era=k;unisci()}},15e3);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installa=e;agg()});
 addEventListener('appinstalled',()=>{installa=null;agg()});
