@@ -1,49 +1,80 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Ogni giocatore ha l'accesso "<giocatore>.<versione password>@<torneo>.jackgoal.example.com"
+    // Ogni account ha l'accesso "<giocatore>.<versione password>@jackgoal.example.com"
     function io() { return request.auth.token.email.split('[.@]')[0]; }
+    function mail(p, ver) { return p + '.' + string(ver) + '@jackgoal.example.com'; }
+    function entrato() {
+      return request.auth != null
+        && request.auth.token.email == mail(io(), get(/databases/$(database)/documents/utenti/$(io())).data.ver);
+    }
     function torneo(t) { return get(/databases/$(database)/documents/tornei/$(t)).data; }
     function dentro(t) {
-      return request.auth != null
-        && io() in torneo(t).acc
-        && request.auth.token.email == io() + '.' + string(torneo(t).acc[io()]) + '@' + t + '.jackgoal.example.com';
+      return entrato() && io() in torneo(t).acc && !(io() in torneo(t).get('fuori', {}));
     }
     function organizza(t) { return dentro(t) && torneo(t).org == io(); }
     function aperta(t, n) {
       return request.time.toMillis() < get(/databases/$(database)/documents/tornei/$(t)/giornate/$(n)).data.lock;
     }
     function puoGiocare(t, n, p) {
-      return dentro(t) && (io() == p || organizza(t)) && p in torneo(t).acc
+      return dentro(t) && (io() == p || organizza(t))
         && aperta(t, n) && request.resource.data.da == io();
     }
+    function nomeValido(x) { return x is string && x.size() >= 2 && x.size() <= 20; }
 
-    // Chi ha il link si iscrive da solo: aggiunge in fondo se stesso e non tocca nient'altro.
-    function siIscrive(t) {
+    // Chi ha il link entra da solo: aggiunge in fondo se stesso e non tocca nient'altro.
+    function siIscrive() {
       let prima = resource.data;
       let dopo = request.resource.data;
       let n = prima.pl.size();
-      return request.auth != null
-        && request.auth.token.email == io() + '.0@' + t + '.jackgoal.example.com'
+      return entrato()
         && !(io() in prima.acc)
         && dopo.diff(prima).affectedKeys().hasOnly(['pl', 'acc'])
         && dopo.acc.diff(prima.acc).affectedKeys().hasOnly([io()])
-        && dopo.acc[io()] == 0
+        && dopo.acc[io()] == true
         && n < 60 && dopo.pl.size() == n + 1
         && dopo.pl[0:n] == prima.pl
         && dopo.pl[n].keys().hasOnly(['id', 'nome'])
         && dopo.pl[n].id == io()
-        && dopo.pl[n].nome is string && dopo.pl[n].nome.size() >= 2 && dopo.pl[n].nome.size() <= 20;
+        && nomeValido(dopo.pl[n].nome);
+    }
+    // L'organizzatore può azzerare la password solo a chi è entrato nel suo torneo.
+    function azzera(p) {
+      let dopo = request.resource.data;
+      return dopo.diff(resource.data).affectedKeys().hasOnly(['ver', 'via'])
+        && dopo.ver == resource.data.ver + 1
+        && organizza(dopo.via) && p != io() && p in torneo(dopo.via).acc;
+    }
+
+    match /utenti/{p} {
+      allow get: if true; // serve per accedere: contiene solo il nickname
+      allow create: if request.auth != null
+        && p.matches('u[a-z0-9]{2,40}')
+        && request.auth.token.email == mail(p, 0)
+        && request.resource.data.keys().hasOnly(['nome', 'ver'])
+        && request.resource.data.ver == 0
+        && nomeValido(request.resource.data.nome);
+      allow update: if azzera(p);
+
+      match /tornei/{t} {
+        allow read, write: if entrato() && io() == p;
+      }
     }
 
     match /tornei/{t} {
-      allow get: if true; // serve per scegliere il proprio nome dal link di invito
-      allow create: if request.auth != null
-        && request.resource.data.acc[request.resource.data.org] == 0
-        && request.auth.token.email == request.resource.data.org + '.0@' + t + '.jackgoal.example.com';
-      allow update: if siIscrive(t) || organizza(t)
-        && request.resource.data.org == resource.data.org
-        && request.resource.data.acc[resource.data.org] == resource.data.acc[resource.data.org];
+      allow get: if true; // serve per mostrare il nome del torneo a chi apre l'invito
+      allow create: if entrato()
+        && request.resource.data.org == io()
+        && request.resource.data.acc.keys().hasOnly([io()])
+        && request.resource.data.acc[io()] == true
+        && request.resource.data.pl.size() == 1
+        && request.resource.data.pl[0].id == io();
+      allow update: if siIscrive()
+        || (organizza(t)
+          && request.resource.data.org == resource.data.org
+          && request.resource.data.acc == resource.data.acc
+          && request.resource.data.pl.size() > 0
+          && !(io() in request.resource.data.get('fuori', {})));
 
       match /giornate/{n} {
         allow read: if dentro(t);
