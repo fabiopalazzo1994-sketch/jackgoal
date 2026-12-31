@@ -60,8 +60,8 @@ dialog{border:0;border-radius:24px;padding:24px 20px 20px;width:min(340px,calc(1
 .mt+.mt{border-top:1px solid var(--line)}
 .tm{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px}.tm:first-child{flex-direction:row-reverse;text-align:right}
 .sw{filter:drop-shadow(0 0 .8px #2a2150);flex:none}.sh{display:block;width:26px;height:26px;clip-path:polygon(28% 6%,40% 13%,60% 13%,72% 6%,100% 26%,88% 47%,78% 41%,78% 96%,22% 96%,22% 41%,12% 47%,0 26%)}
-.sc{display:flex;gap:5px}.sc input{width:42px;min-height:46px;padding:0;text-align:center;font-weight:800;font-size:22px;border-radius:12px}
-.sc b{width:42px;line-height:46px;text-align:center;font-weight:800;font-size:22px}
+.sc{display:flex;gap:4px;align-items:center}.sc i{font-style:normal;font-weight:800;font-size:20px;width:9px;text-align:center}.sc input{width:40px;min-height:46px;padding:0;text-align:center;font-weight:800;font-size:22px;border-radius:12px}
+.sc b{width:34px;line-height:46px;text-align:center;font-weight:800;font-size:22px}
 .sc input:focus{outline:3px solid var(--vio);outline-offset:0}
 .res{min-width:64px;text-align:center;font-weight:800;font-size:22px}.res.vuoto{color:var(--mut)}
 .inv{position:sticky;bottom:calc(80px + env(safe-area-inset-bottom));z-index:3}
@@ -204,6 +204,11 @@ const attesa=()=>(X.carico||X.g.some(g=>chiusa(g)&&!giri[g.n]?.tutte));
 function agg(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='checkbox'){stale=true;return}disegna()}
 addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))disegna()},150));
 
+// ---------- Prova con giocatori finti (solo l'organizzatore) ----------
+const FINTI=[1,2,3,4].map(i=>({id:'f-'+i,nome:'Cugino '+i})),finto=p=>p.id.startsWith('f-'),inProva=()=>org()&&T().pl.some(finto);
+const COMUNI='1-0 1-0 2-1 2-1 1-1 1-1 1-1 2-0 2-0 0-0 0-1 0-1 1-2 1-2 0-2 2-2 3-1 3-0 1-3 3-2'.split(' '),acaso=a=>a[Math.floor(Math.random()*a.length)];
+async function giocaFinti(n){return (await Promise.all(FINTI.map(f=>put(`${base()}/schedine/${n}_${f.id}`,{s:Array.from({length:10},()=>acaso(COMUNI))})))).every(Boolean)}
+
 // ---------- Schermate ----------
 const val=(id,d='')=>E(F[id]??d);
 const nome=p=>T()?.pl.find(x=>x.id===p)?.nome||'?';
@@ -227,7 +232,7 @@ async function risultatiLive(avvisa){
 }
 const chiusa=g=>Date.now()>=new Date(g.lock);
 const opt=(v,t,s)=>`<option value="${E(v)}"${String(v)===String(s)?' selected':''}>${E(t)}</option>`;
-const campi=(pre,i,s)=>{const v=(isScore(s)?s:'-').split('-'),c=(k,l)=>`<input id="${pre}-${i}-${k}" data-sc inputmode="numeric" maxlength="2" aria-label="${l}" value="${val(`${pre}-${i}-${k}`,v[k])}">`;return `<span class="sc">${c(0,'Gol casa')}${c(1,'Gol ospiti')}</span>`};
+const campi=(pre,i,s)=>{const v=(isScore(s)?s:'-').split('-'),c=(k,l)=>`<input id="${pre}-${i}-${k}" data-sc inputmode="numeric" maxlength="2" aria-label="${l}" value="${val(`${pre}-${i}-${k}`,v[k])}">`;return `<span class="sc">${c(0,'Gol casa')}<i>-</i>${c(1,'Gol ospiti')}</span>`};
 const MAGLIE={Atalanta:'#1f7ac4,#15171c',Bologna:'#c01830,#1c3573',Cagliari:'#c01830,#17305c',Como:'#1c62c4,#1c62c4',Fiorentina:'#7a3fb0,#7a3fb0',Frosinone:'#ffd91f,#1c62b0',Genoa:'#c01830,#17305c',Inter:'#1767cf,#15171c',Juventus:'#ffffff,#15171c',Lazio:'#93d4f8,#93d4f8',Lecce:'#ffd21f,#d6202f',Milan:'#dc1a30,#15171c',Monza:'#e8233a,#ffffff',Napoli:'#1f9fe6,#1f9fe6',Parma:'#ffd21f,#2450a8',Roma:'#9c2336,#f3b93c',Sassuolo:'#12a05c,#15171c',Torino:'#95263a,#95263a',Udinese:'#15171c,#ffffff',Venezia:'#f58220,#0f6b47'};
 const team=n=>{const [a,b]=(MAGLIE[n]||'#888,#555').split(',');return `<span class="tm"><i class="sw"><i class="sh" style="background:linear-gradient(90deg,${a} 50%,${b} 50%)"></i></i><span>${E(n)}</span></span>`};
 const COL=['#ffc9d8','#bfe3ff','#ffd9b0','#d9ccff','#bdf0d2','#ffe38a'];
@@ -282,7 +287,7 @@ function giornata(){
   const g=gs.find(x=>x.n===S.n)||gs.find(x=>!R[x.n].finita)||gs.at(-1),o=R[g.n],ch=chiusa(g);S.n=g.n;
   const e=o.vincitori[0],testo={vinta:`${o.vincitori.length>1?'Vincono':'Vince'} ${o.vincitori.map(nome).join(' e ')}<br>${o.segni?o.segni[e]+' segni 1X2':o.hits[e]+(o.hits[e]===1?' esatto':' esatti')}${o.vincitori.length>1?`, ${eu(o.parte)} a testa`:''}`,rinviata:'Nessun vincitore, si accumula',attesa:'Aspetta le giornate prima'}[o.stato]||(ch?'Si gioca':`Chiude ${quandoB(g.lock).replace(',',' alle')}`);
   return `<div class="stack">${biglietto(`<p>Montepremi</p><p class="num">${eu(o.pot)}</p><p>${o.stato==='vinta'?testo.split('<br>').map((x,k)=>k?E(x):`<strong>${E(x)}</strong>`).join('<br>'):E(testo)}</p>`,`<b>${g.n}ª</b>giornata${gs.length>1?`${freccia}<select id="sel-n" aria-label="Cambia giornata">${gs.map(x=>opt(x.n,x.n+'ª giornata',g.n)).join('')}</select>`:''}`)}
-${ch?'':`<div id="cd" data-l="${+new Date(g.lock)}" role="timer" aria-label="Tempo per giocare"></div>`}${nuova}${ch?schedine(g,o):gioca(g)}</div>`;
+${ch?'':`<div id="cd" data-l="${+new Date(g.lock)}" role="timer" aria-label="Tempo per giocare"></div>`}${nuova}${ch?schedine(g,o):gioca(g)}${!ch&&inProva()?'<button class="big" data-a="simula">Simula i risultati</button>':''}</div>`;
 }
 // Conto alla rovescia fino alla chiusura: allo zero le schedine si chiudono da sole.
 function ticchetta(){const c=$('cd');if(!c)return;const d=Math.max(0,+c.dataset.l-Date.now()),x=Math.ceil(d/1e3);
@@ -301,7 +306,7 @@ const doppie=d=>{const v=d.m.flatMap(m=>m.split('-'));return v.find((x,i)=>v.ind
 // Schedina giocata: i numeri sono fermi finché non si tocca "Modifica".
 function gioca(g){
   const mia=X.s.find(s=>s.n===g.n&&s.p===S.me),pre=`p-${g.n}-${S.me}`,ferma=mia&&S.mod!==g.n;
-  return `<section class="stack"><div class="card">${g.m.map((m,i)=>`<div class="mt">${team(m.split('-')[0])}${ferma?`<span class="sc">${String(mia.s[i]).split('-').map(x=>`<b>${E(x)}</b>`).join('')}</span>`:campi(pre,i,mia?.s[i])}${team(m.split('-')[1])}</div>`).join('')}</div>
+  return `<section class="stack"><div class="card">${g.m.map((m,i)=>`<div class="mt">${team(m.split('-')[0])}${ferma?`<span class="sc">${String(mia.s[i]).split('-').map(x=>`<b>${E(x)}</b>`).join('<i>-</i>')}</span>`:campi(pre,i,mia?.s[i])}${team(m.split('-')[1])}</div>`).join('')}</div>
 ${ferma?`<button class="go big inv" data-a="modifica">Modifica schedina</button><button class="txt" data-a="cancella">Svuota schedina</button>`
 :`<button class="go big inv" data-a="salva">${mia?'Salva modifiche':'Gioca schedina'}<span id="conta"></span></button>${mia?'<button class="txt" data-a="lascia">Annulla</button>':''}`}</section>`;
 }
@@ -334,7 +339,8 @@ ${o?'<button class="big" data-a="tab" data-v="a">Gestisci torneo</button>':''}</
 function gestione(){
   const t=T(),gs=GG().sort((a,b)=>a.n-b.n),g=gs.find(x=>x.n===S.n)||gs.at(-1);if(g)S.n=g.n;
   return `<div class="stack">${g?`<div class="card stack">${scelta(gs,g)}${formGiornata(g,chiusa(g))}</div>`:''}${formNuova(gs)}
-${t.pl.length>1?`<div class="card stack"><h3>Giocatori</h3>${t.pl.filter(p=>p.id!==t.org).map(p=>`<div class="stack" style="gap:8px"><strong>${E(p.nome)}${p.off?' (ritirato)':''}</strong><div class="row">${p.id in t.acc?`<button data-a="azzera" data-v="${E(p.id)}">Azzera password</button>`:''}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></div></div>`).join('')}</div>`:''}
+<div class="card stack"><h3>Prova</h3>${inProva()?`<p>I 4 cugini finti giocano da soli ogni giornata che apri. In Giornata tocca “Simula i risultati” per chiuderla subito.</p><button data-a="fineprova">Cancella la prova</button>`:`<p>Aggiunge 4 cugini finti, per provare l’app da solo.</p><button data-a="prova">Aggiungi 4 giocatori finti</button>`}</div>
+${t.pl.some(p=>p.id!==t.org&&!finto(p))?`<div class="card stack"><h3>Giocatori</h3>${t.pl.filter(p=>p.id!==t.org&&!finto(p)).map(p=>`<div class="stack" style="gap:8px"><strong>${E(p.nome)}${p.off?' (ritirato)':''}</strong><div class="row">${p.id in t.acc?`<button data-a="azzera" data-v="${E(p.id)}">Azzera password</button>`:''}<button data-a="off" data-v="${E(p.id)}">${p.off?'Riammetti':'Ritira'}</button></div></div>`).join('')}</div>`:''}
 <div class="card stack"><h3>Quota</h3><label>A giornata, in euro<input id="g-q" inputmode="decimal" value="${val('g-q',String(t.q/100).replace('.',','))}"></label><small class="mut">Vale per le giornate che apri da ora in poi.</small><button data-a="regole">Salva</button></div></div>`;
 }
 function formGiornata(g,ch){
@@ -394,8 +400,8 @@ const A={
     pulisci('c-');S.nuovo=false;S.tab='r';apriTorneo(id)},
   correggi(){S.cor=S.cor==='pre'?null:'pre'},
   async apri(){const x=PRE.n,t=T(),d=doppie(PRE);
-    if(d)return dire(`${d} compare due volte: correggi le partite.`);if(!PRE.l)return dire('Metti data e ora di chiusura.');
-    if(await put(`${base()}/giornate/${x}`,{n:x,lock:+new Date(PRE.l),q:t.q,min:t.min,m:PRE.m,k:PRE.k,r:[]})){PRE=null;S.cor=null;S.tab='g';S.n=x;scrollTo(0,0)}},
+    if(d)return dire(`${d} compare due volte: correggi le partite.`);if(!PRE.l&&inProva())PRE.l=Date.now()+864e5;if(!PRE.l)return dire('Metti data e ora di chiusura.');
+    if(await put(`${base()}/giornate/${x}`,{n:x,lock:+new Date(PRE.l),q:t.q,min:t.min,m:PRE.m,k:PRE.k,r:[]})){PRE=null;S.cor=null;S.tab='g';S.n=x;scrollTo(0,0);if(inProva())await giocaFinti(x)}},
   // giornata già aperta: si può correggere finché non chiude
   partite(){const g=G();COR={n:g.n,m:[...g.m],k:g.m.map((_,i)=>g.k?.[i]||0),l:g.lock};S.cor='g'},
   nonpartite(){S.cor=null;COR=null},
@@ -414,6 +420,20 @@ const A={
       return;
     }
     dire('Non c’è ancora una nuova giornata da caricare.')},
+  async prova(){const t=T();if(!await put(base(),{...nudo(t),pl:[...t.pl,...FINTI]}))return;
+    for(const g of X.g.filter(g=>!chiusa(g)))if(!await giocaFinti(g.n))return;dire('Aggiunti 4 giocatori finti')},
+  // chiude la giornata e inventa i risultati; la seconda giornata di prova resta senza vincitori, per vedere il montepremi che si accumula
+  async simula(){const g=G(),mia=X.s.some(s=>s.n===g.n&&s.p===S.me);
+    if(!await chiedi(`${mia?'':'Non hai ancora giocato la schedina. '}Vuoi chiudere la ${g.n}ª giornata con risultati inventati?`))return;
+    const vuota=X.g.filter(x=>x.n!==g.n&&chiusa(x)).length===1,chiude={...nudo(g),lock:Date.now()-6e5};
+    if(!await put(`${base()}/giornate/${g.n}`,chiude))return;
+    for(let i=0;i<40&&!giri[g.n]?.tutte;i++)await new Promise(r=>setTimeout(r,150));
+    const ps=giri[g.n]?.tutte||[],r=g.m.map((_,i)=>vuota?acaso(['1-0','2-1','1-1','2-0','0-0','0-1','1-2','4-1','2-3'].filter(x=>!ps.some(s=>s.s[i]===x))):acaso(COMUNI));
+    if(await put(`${base()}/giornate/${g.n}`,{...chiude,r})){pulisci(`p-${g.n}-`);S.mod=null;scrollTo(0,0)}},
+  async fineprova(){if(!await chiedi('Sei sicuro di voler cancellare la prova? Spariscono i giocatori finti e tutte le giornate, con schedine e risultati.'))return;
+    dire('Sto cancellando la prova…');const t=T(),vai=async a=>(await Promise.all(a.map(p=>put(`${base()}/${p}`,null)))).every(Boolean);
+    if(!await vai([...X.s.map(s=>'schedine/'+s.id),...X.p.map(p=>'pagati/'+p.id)])||!await vai(X.g.map(g=>'giornate/'+g.n)))return;
+    if(await put(base(),{...nudo(t),pl:t.pl.filter(p=>!finto(p))})){S.n=S.mod=null;F={};dire('Prova cancellata: il torneo è pronto per i cugini.')}},
   modifica(){S.mod=S.n},
   lascia(){pulisci(`p-${S.n}-`);S.mod=null},
   async salva(){const g=G(),pre=`p-${g.n}-${S.me}`;if(chiusa(g))return dire('Schedine chiuse: il tempo è scaduto.');

@@ -70,3 +70,12 @@ test('partite: le corregge solo l’organizzatore e solo prima della chiusura',a
   await no(updateDoc(doc(da('uorg'),T+'/giornate/18'),{m:['C-D']}));await no(updateDoc(doc(da('uorg'),T+'/giornate/18'),{m,q:1}));
   await si(updateDoc(doc(da('uorg'),T+'/giornate/18'),{m,k:Array(10).fill(1)}));
 });
+
+test('prova: finti giocatori, chiusura anticipata, risultati e pulizia',async()=>{
+  const d=da('uorg'),g=T+'/giornate/30',pl=(await getDoc(doc(d,T))).data().pl;
+  await si(updateDoc(doc(d,T),{pl:[...pl,{id:'f-1',nome:'Cugino 1'}]}));
+  await si(setDoc(doc(d,g),G(30,Date.now()+36e5)));await si(gioca(d,30,'f-1','uorg'));await si(gioca(d,30,'uorg','uorg'));
+  const x={...G(30,Date.now()-6e5)};await si(setDoc(doc(d,g),x));await si(getDocs(collection(d,g+'/schedine')));await si(setDoc(doc(d,g),{...x,r:P}));
+  const b=writeBatch(d);b.delete(doc(d,g+'/schedine/f-1'));b.delete(doc(d,g+'/giocate/f-1'));await si(b.commit());
+  await si(deleteDoc(doc(d,g)));await si(updateDoc(doc(d,T),{pl}));
+});
