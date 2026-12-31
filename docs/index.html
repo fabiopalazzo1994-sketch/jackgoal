@@ -198,11 +198,14 @@ function disegna(){
   $('app').innerHTML=!ready?`<p>${late?'I dati non arrivano ancora: controlla la connessione.':'Carico il torneo…'}</p>`:S.nuovo?crea():!S.tid?casa():!t?perso():!S.me?accesso():attesa()?'<p>Carico le schedine…</p>':{g:giornata,c:classifica,s:conti,r:gruppo}[S.tab]();
   scrollTo(0,y);
 }
-function crea(){return `<div class="stack"><div><h2>Crea il tuo torneo</h2><p class="mut">Dieci partite, dieci risultati esatti. Chi ne azzecca di più prende il montepremi.</p></div>
+function crea(){return S.passo===2?`<div class="stack"><div><h2>Crea il torneo</h2><p class="mut">Ciao ${E(F['c-io'])}, sarai tu l’organizzatore.</p></div>
 <div class="card stack"><label>Nome del torneo<input id="c-nome" maxlength="40" value="${val('c-nome')}"></label>
 <label>Quota a giornata, in euro<input id="c-q" inputmode="decimal" value="${val('c-q','5')}"></label>
-${nick('c-io','Il tuo nickname (sarai l’organizzatore)')}${pin('Inventa una password','pin1',1)}<small class="mut">Gli altri si iscrivono da soli con il link che gli mandi.</small>
-<div class="row"><button class="go" data-a="crea">Crea torneo</button><button data-a="annulla">Annulla</button></div></div></div>`}
+<small class="mut">Gli altri si registrano da soli con il link che gli mandi.</small>
+<div class="row"><button class="go" data-a="crea">Crea torneo</button><button data-a="indietro">Indietro</button></div></div></div>`
+:`<div class="stack"><div><h2>Registrati</h2><p class="mut">Bastano un nickname e una password. Niente mail. Subito dopo crei il torneo.</p></div>
+<div class="card stack">${nick('c-io','Inventa un nickname')}${pin('Inventa una password','pin1',1)}
+<div class="row"><button class="go" data-a="avanti">Registrati e continua</button><button data-a="annulla">Annulla</button></div></div></div>`}
 let PW='',vedi=false;
 const nick=(id,l)=>`<label>${l}<input id="${id}" maxlength="20" autocomplete="username" autocapitalize="words" value="${val(id)}"></label>`;
 const pin=(l,id,nuova)=>`<label>${l}<span class="row" style="flex-wrap:nowrap"><input id="${id}" style="flex:1" type="${vedi?'text':'password'}" maxlength="40" autocapitalize="none" autocomplete="${nuova?'new':'current'}-password" value="${E(PW)}" data-pin><button type="button" data-a="vedi">${vedi?'Nascondi':'Mostra'}</button></span></label>${nuova?'<small class="mut">Almeno 6 caratteri. Ricordala: ti serve se cambi telefono.</small>':''}`;
@@ -210,7 +213,7 @@ const pin=(l,id,nuova)=>`<label>${l}<span class="row" style="flex-wrap:nowrap"><
 const codice=n=>{const x=n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');return x?'u'+x:''};
 function casa(){return `<div class="stack"><div><h2>Il torneo dei risultati esatti</h2><p class="mut">Dieci partite a giornata. Chi ne azzecca di più prende il montepremi.</p></div>
 <div class="card stack"><h3>Hai un invito?</h3><label>Codice del torneo<input id="e-cod" autocapitalize="none" autocomplete="off" maxlength="8" value="${val('e-cod')}"></label><button class="go" data-a="codice">Entra</button><small class="mut">Se hai ricevuto il link, basta aprirlo: il codice è già dentro.</small></div>
-<div class="card stack"><h3>Organizzi tu?</h3><div class="row"><button data-a="nuovo">Crea un torneo</button><button data-a="prova">Guarda un torneo di prova</button></div></div></div>`}
+<div class="card stack"><h3>Organizzi tu?</h3><div class="row"><button data-a="nuovo">Registrati e crea un torneo</button><button data-a="prova">Guarda un torneo di prova</button></div></div></div>`}
 function perso(){return '<div class="stack"><h2>Torneo non trovato</h2><p>Controlla il link o il codice con chi ti ha invitato.</p><button data-a="uscita">Torna all’inizio</button></div>'}
 function accesso(){const t=T(),nuovo=S.primo;return `<div class="stack"><div><h2>${E(t.nome)}</h2><p class="mut">Bastano un nickname e una password. Niente mail.</p></div>
 <div class="seg">${[['1','Sono nuovo'],['','Ho già un nickname']].map(([k,l])=>`<button data-a="primo" data-v="${k}" aria-pressed="${!!nuovo===!!k}">${l}</button>`).join('')}</div>
@@ -312,7 +315,8 @@ const G=()=>X.g.find(g=>g.n===S.n),nudo=({id,...d})=>d;
 const v=i=>$(i)?.value.trim()||'';
 const leggi=(pre,i)=>{const a=v(`${pre}-${i}-0`),b=v(`${pre}-${i}-1`);return /^\d+$/.test(a)&&/^\d+$/.test(b)?`${+a}-${+b}`:null};
 const A={
-  tab(x){S.tab=x;scrollTo(0,0)},view(x){S.view=x},nuovo(){S.nuovo=true},annulla(){S.nuovo=false},prova,dopo(){mem('dopo','1')},primo(x){S.primo=!!x},
+  tab(x){S.tab=x;scrollTo(0,0)},view(x){S.view=x},nuovo(){S.nuovo=true;S.passo=1},indietro(){S.passo=1},
+  avanti(){if(codice(v('c-io')).length<3)return dire('Il nickname deve avere almeno 2 lettere o numeri.');if(PW.length<6)return dire('La password deve avere almeno 6 caratteri.');F['c-io']=v('c-io');S.passo=2;scrollTo(0,0)},annulla(){S.nuovo=false},prova,dopo(){mem('dopo','1')},primo(x){S.primo=!!x},
   esci(){S.demo=false;S.tab='g';apriTorneo(salvati)},
   codice(){const c=v('e-cod').toLowerCase();if(!/^[a-z0-9]{8}$/.test(c))return dire('Il codice ha 8 lettere e numeri.');delete F['e-cod'];apriTorneo(c)},
   async uscita(){if(S.me&&sure!=='esco'){sure='esco';return}sure='';if(utente)await fb.signOut(fb.auth);try{localStorage.removeItem('torneo')}catch{}history.replaceState(null,'',location.pathname);S.tab='g';apriTorneo(null)},
@@ -333,10 +337,10 @@ const A={
   async link(){try{await navigator.clipboard.writeText(invito());dire('Invito copiato')}catch{dire('Copia non riuscita: usa il pulsante WhatsApp.')}},
   async azzera(p){if(sure!=='z'+p){sure='z'+p;return}sure='';const t=T();if(await put(base(),{...nudo(t),acc:{...t.acc,[p]:t.acc[p]+1}}))dire(`${nome(p)} ora può scegliere una nuova password: stesso nickname, da “Sono nuovo”.`)},
   async crea(){
-    const nome=v('c-nome'),q=euro(v('c-q')),io=v('c-io');
+    const nome=v('c-nome'),q=euro(v('c-q')),io=F['c-io']||'';
     if(!nome||!io||q===null)return dire('Servono nome del torneo, quota e il tuo nome.');
     if(codice(io).length<3)return dire('Il nickname deve avere almeno 2 lettere o numeri.');
-    if(PW.length<6)return dire('La password deve avere almeno 6 caratteri.');
+    if(PW.length<6){S.passo=1;return dire('Riscrivi la password.')}
     const n=PW,pl=[{id:codice(io),nome:io}],id=cod(8),t={nome,q,min:1,org:pl[0].id,pl,acc:{[pl[0].id]:0}};
     creando=true;
     try{await fb.createUserWithEmailAndPassword(fb.auth,mail(id,t.org,0),n);if(!await put('tornei/'+id,t))return}
